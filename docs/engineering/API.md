@@ -32,6 +32,22 @@ Base `/api/v1`; JSON UTF-8; IDs opaque. Mutations require idempotency keys and o
 | GET | `/api/v1/tts/prerendered/{scene_id}` | query `territory` | 200 pre-rendered clip provenance; 403/404 | Resolves authorized pre-rendered clip without LLM/TTS (`TTS-08`) |
 | GET | `/api/v1/tts/benchmark` | none | 200 candidate benchmark | Reports p50/p95 first-audio latency & unit cost across `>=2` Vietnamese TTS candidates (`TTS-11`) |
 | POST | `/api/v1/tts/voice-clone/validate` | `{voice_owner_id,consent_record_sha256,explicit_signed_consent}` | 200 or 403 | Fail-closed consent + `voice_clone` + `training` gate (`TTS-14`, `RGT-07`) |
+| POST | `/api/v1/studio/invitations` | `{email,target_role}` + staff `Bearer` | 201 invitation token; 403 | Role invitation workflow (`CMS-01`, `CMS-12`) |
+| POST | `/api/v1/studio/invitations/accept` | `{invite_token}` + `Bearer` | 200 role upgrade; 403/404 | Verifies email match & updates role with audit (`CMS-01`) |
+| POST | `/api/v1/studio/works` | `{work_id,title,description,genre,locale,mode,age_rating}` + creator `Bearer` | 201 draft work; 403/409 | Creates unpublished draft work (`CMS-02`) |
+| POST | `/api/v1/studio/works/{work_id}/editions` | `{story}` + creator `Bearer` | 201 draft edition + graph stats; 403/422 | Validates graph reachability/endings & versions `world_bible` (`CMS-02`–`CMS-04`) |
+| POST | `/api/v1/studio/uploads` | `{work_id,edition_id,scene_id,filename,audio_base64,transcript,mime_type}` + creator `Bearer` | 201 quarantined upload; 413/422 | Quota, malware signature, SHA-256 & audio QC in quarantine (`CMS-05`, `CMS-06`) |
+| POST | `/api/v1/studio/editions/{edition_id}/submit-review` | `{rights_grant_id,rights_evidence_sha256,source_url}` + creator `Bearer` | 200 `in_review`; 422 | Blocks prohibited scrape URLs; submits evidence (`CMS-07`) |
+| POST | `/api/v1/studio/editions/{edition_id}/review-rights` | `{approved,note}` + rights staff `Bearer` | 200; 403 self-approval | Maker-checker rights review (`CMS-07`, `CMS-12`) |
+| POST | `/api/v1/studio/editions/{edition_id}/review-moderation` | `{approved,age_rating,note}` + legal/admin `Bearer` | 200; 403/422 | Safety moderation & age classification (`CMS-07`, `SEC-15`) |
+| POST | `/api/v1/studio/editions/{edition_id}/publish` | `{scheduled_publish_at}` + staff `Bearer` | 200 published/scheduled; 403 | Requires rights + moderation approvals; hides future schedule (`CMS-08`, `CAT-09`) |
+| POST | `/api/v1/studio/works/{work_id}/unpublish` | staff `Bearer` | 200 unpublished; 403 | Immediately hides work & logs immutable audit (`CMS-08`) |
+| POST | `/api/v1/studio/works/{work_id}/rollback` | `{target_edition_id,reason}` + staff `Bearer` | 200 active edition rolled back; 403 | Preserves prior immutable `editions` for active runs (`CMS-09`) |
+| GET | `/api/v1/studio/published-works` | none | 200 public CMS catalog | Excludes drafts, unpublished & future-scheduled editions (`CAT-09`) |
+| GET | `/api/v1/studio/works/{work_id}/dashboard` | owner/staff `Bearer` | 200 stats; 403 cross-creator | Authorized creator performance stats (`CMS-10`) |
+| GET | `/api/v1/studio/works/{work_id}/audit` | staff `Bearer` | 200 immutable publish audit; 403 | Append-only DB-protected CMS publish audit (`CMS-12`) |
+| POST | `/api/v1/reports` | `{work_id,edition_id,category,reason}` | 201 report ticket | Listener content safety & broken-audio reporting (`SEC-15`) |
+| GET | `/studio` | none | 200 HTML | Localhost Content Studio workflow overview |
 | POST | `/api/v1/runs/{run_id}/progress` | `{position_ms,playback_speed}` | 200 `{run_id,position_ms,playback_speed,updated_at}`; 401/404/422 | Writes back listening position & speed (`PLY-05`, `PLY-08`) |
 | POST | `/api/v1/me/library/{work_id}` | `{"followed":true}` | 200 `{work_id,followed,updated_at}`; 401/404 | Idempotent library follow/unfollow toggle (`LIB-01`) |
 | GET | `/api/v1/me/library` | `Bearer` or demo header | 200 `{items:[...]}` | Returns followed library works for actor (`LIB-01`) |

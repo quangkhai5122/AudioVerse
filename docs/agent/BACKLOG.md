@@ -10,7 +10,7 @@
 | T005 | Player lifecycle, offline/resume/background plan | R1 | DONE (Android/Flutter; iOS needs macOS) | T001 (done), T004 (done) | Platform (resume, speed, seek, offline lease pass) |
 | T006 | Narrative AI provider adapters & schema verifier | R2 | DONE | T002 (done), narrative eval design | Content rights (schema, injection, budget, fallback pass) |
 | T007 | TTS API adapters + benchmark & audio pipeline | R2 | DONE | T002 (done) | Voice license (2 candidates, QC, cache, voice-clone gate pass) |
-| T008 | Authoring CMS and content publishing gate | R2 | READY | T002 (done), T003 (done) | Provenance review |
+| T008 | Authoring CMS and content publishing gate | R2 | DONE | T002 (done), T003 (done) | Provenance review (maker-checker, quarantine, rollback pass) |
 | T009 | Story state versioning, branching editor & migrations | R2 | READY | T003 (done), T006 (done) | Narrative QA |
 | T010 | Analytics, cost ledger, provider circuit breaker | R2 | READY | T006 (done), T007 (done) | Budget cap |
 | T011 | In-app purchase, entitlement and creator royalties | R3 | BLOCKED | T003,T004,T010, legal review | Payments, compliance |

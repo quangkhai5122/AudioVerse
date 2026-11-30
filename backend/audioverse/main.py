@@ -29,6 +29,24 @@ from audioverse.auth import (
     verify_access_token,
     verify_security_audit_chain,
 )
+from audioverse.cms import (
+    CMSError,
+    accept_role_invitation,
+    create_cms_work,
+    create_role_invitation,
+    creator_dashboard_stats,
+    list_cms_publish_audit,
+    list_public_cms_works,
+    publish_edition,
+    report_content,
+    review_edition_moderation,
+    review_edition_rights,
+    rollback_work_edition,
+    save_draft_edition,
+    submit_edition_for_review,
+    unpublish_work,
+    upload_studio_audio,
+)
 from audioverse.content import (
     assert_permission,
     read_json,
@@ -185,6 +203,83 @@ class VoiceCloneValidateBody(BaseModel):
     consent_record_sha256: str | None = Field(default=None, max_length=64)
     explicit_signed_consent: bool = False
     territory: str = Field(default="VN", min_length=2, max_length=32)
+
+
+class CMSInviteBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    email: str = Field(min_length=5, max_length=254)
+    target_role: Literal["creator", "legal_reviewer", "rights_officer", "compliance_admin"]
+
+
+class CMSAcceptInviteBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    invite_token: str = Field(min_length=12, max_length=256)
+
+
+class CMSCreateWorkBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    work_id: str = Field(min_length=3, max_length=64, pattern=r"^[a-z0-9-]+$")
+    title: str = Field(min_length=2, max_length=200)
+    description: str = Field(min_length=5, max_length=2000)
+    genre: str = Field(min_length=2, max_length=100)
+    locale: str = Field(default="vi-VN", min_length=2, max_length=16)
+    mode: Literal["fixed", "interactive"] = "interactive"
+    age_rating: Literal["all", "12+", "16+", "18+"] = "16+"
+
+
+class CMSSaveEditionBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    story: dict
+
+
+class CMSUploadAudioBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    work_id: str = Field(min_length=3, max_length=64)
+    edition_id: str = Field(min_length=3, max_length=128)
+    scene_id: str = Field(min_length=1, max_length=64)
+    filename: str = Field(min_length=3, max_length=128)
+    audio_base64: str = Field(min_length=16)
+    transcript: str = Field(min_length=1, max_length=8000)
+    mime_type: str = Field(default="audio/mpeg", min_length=5, max_length=64)
+
+
+class CMSSubmitReviewBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    rights_grant_id: str = Field(min_length=3, max_length=128)
+    rights_evidence_sha256: str = Field(min_length=64, max_length=64)
+    source_url: str | None = Field(default=None, max_length=500)
+
+
+class CMSRightsReviewBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    approved: bool
+    note: str = Field(default="", max_length=500)
+
+
+class CMSModerationReviewBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    approved: bool
+    age_rating: Literal["all", "12+", "16+", "18+"] = "16+"
+    note: str = Field(default="", max_length=500)
+
+
+class CMSPublishBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    scheduled_publish_at: str | None = Field(default=None, max_length=64)
+
+
+class CMSRollbackBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    target_edition_id: str = Field(min_length=3, max_length=128)
+    reason: str = Field(default="rollback", max_length=300)
+
+
+class ContentReportBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    work_id: str = Field(min_length=1, max_length=128)
+    edition_id: str | None = Field(default=None, max_length=128)
+    category: Literal["audio_broken", "rights_claim", "unsafe_content", "other"]
+    reason: str = Field(min_length=5, max_length=1000)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -847,6 +942,292 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             )
         except RightsViolationError as exc:
             raise HTTPException(403, {"code": exc.code, "message": exc.reason}) from None
+
+    # --- Authoring CMS, Quarantine Upload & Maker-Checker Publishing Gate (T008) ---
+
+    @app.post("/api/v1/studio/invitations", status_code=201)
+    def studio_create_invitation(
+        body: CMSInviteBody,
+        authorization: Annotated[str | None, Header()] = None,
+    ):
+        principal = resolve_principal(authorization, require_token=True)
+        try:
+            return create_role_invitation(
+                cfg.db_path,
+                issuer=principal,
+                email=body.email,
+                target_role=body.target_role,
+            )
+        except ForbiddenError as exc:
+            raise HTTPException(403, {"code": exc.code, "message": exc.message}) from None
+        except CMSError as exc:
+            raise HTTPException(
+                exc.status_code, {"code": exc.code, "message": exc.message}
+            ) from None
+
+    @app.post("/api/v1/studio/invitations/accept")
+    def studio_accept_invitation(
+        body: CMSAcceptInviteBody,
+        authorization: Annotated[str | None, Header()] = None,
+    ):
+        principal = resolve_principal(authorization, require_token=True)
+        try:
+            return accept_role_invitation(
+                cfg.db_path, principal=principal, invite_token=body.invite_token
+            )
+        except ForbiddenError as exc:
+            raise HTTPException(403, {"code": exc.code, "message": exc.message}) from None
+        except CMSError as exc:
+            raise HTTPException(
+                exc.status_code, {"code": exc.code, "message": exc.message}
+            ) from None
+
+    @app.post("/api/v1/studio/works", status_code=201)
+    def studio_create_work(
+        body: CMSCreateWorkBody,
+        authorization: Annotated[str | None, Header()] = None,
+    ):
+        principal = resolve_principal(authorization, require_token=True)
+        try:
+            return create_cms_work(
+                cfg.db_path,
+                creator=principal,
+                work_id=body.work_id,
+                title=body.title,
+                description=body.description,
+                genre=body.genre,
+                locale=body.locale,
+                mode=body.mode,
+                age_rating=body.age_rating,
+            )
+        except ForbiddenError as exc:
+            raise HTTPException(403, {"code": exc.code, "message": exc.message}) from None
+        except CMSError as exc:
+            raise HTTPException(
+                exc.status_code, {"code": exc.code, "message": exc.message}
+            ) from None
+
+    @app.post("/api/v1/studio/works/{work_id}/editions", status_code=201)
+    def studio_save_edition(
+        work_id: str,
+        body: CMSSaveEditionBody,
+        authorization: Annotated[str | None, Header()] = None,
+    ):
+        principal = resolve_principal(authorization, require_token=True)
+        try:
+            return save_draft_edition(
+                cfg.db_path, author=principal, work_id=work_id, story=body.story
+            )
+        except ForbiddenError as exc:
+            raise HTTPException(403, {"code": exc.code, "message": exc.message}) from None
+        except CMSError as exc:
+            raise HTTPException(
+                exc.status_code, {"code": exc.code, "message": exc.message}
+            ) from None
+
+    @app.post("/api/v1/studio/uploads", status_code=201)
+    def studio_upload_audio(
+        body: CMSUploadAudioBody,
+        authorization: Annotated[str | None, Header()] = None,
+    ):
+        principal = resolve_principal(authorization, require_token=True)
+        try:
+            return upload_studio_audio(
+                cfg.db_path,
+                uploader=principal,
+                work_id=body.work_id,
+                edition_id=body.edition_id,
+                scene_id=body.scene_id,
+                filename=body.filename,
+                audio_base64=body.audio_base64,
+                transcript=body.transcript,
+                mime_type=body.mime_type,
+            )
+        except ForbiddenError as exc:
+            raise HTTPException(403, {"code": exc.code, "message": exc.message}) from None
+        except CMSError as exc:
+            raise HTTPException(
+                exc.status_code, {"code": exc.code, "message": exc.message}
+            ) from None
+
+    @app.post("/api/v1/studio/editions/{edition_id}/submit-review")
+    def studio_submit_review(
+        edition_id: str,
+        body: CMSSubmitReviewBody,
+        authorization: Annotated[str | None, Header()] = None,
+    ):
+        principal = resolve_principal(authorization, require_token=True)
+        try:
+            return submit_edition_for_review(
+                cfg.db_path,
+                author=principal,
+                edition_id=edition_id,
+                rights_grant_id=body.rights_grant_id,
+                rights_evidence_sha256=body.rights_evidence_sha256,
+                source_url=body.source_url,
+            )
+        except ForbiddenError as exc:
+            raise HTTPException(403, {"code": exc.code, "message": exc.message}) from None
+        except CMSError as exc:
+            raise HTTPException(
+                exc.status_code, {"code": exc.code, "message": exc.message}
+            ) from None
+
+    @app.post("/api/v1/studio/editions/{edition_id}/review-rights")
+    def studio_review_rights(
+        edition_id: str,
+        body: CMSRightsReviewBody,
+        authorization: Annotated[str | None, Header()] = None,
+    ):
+        principal = resolve_principal(authorization, require_token=True)
+        try:
+            return review_edition_rights(
+                cfg.db_path,
+                reviewer=principal,
+                edition_id=edition_id,
+                approved=body.approved,
+                note=body.note,
+            )
+        except ForbiddenError as exc:
+            raise HTTPException(403, {"code": exc.code, "message": exc.message}) from None
+        except CMSError as exc:
+            raise HTTPException(
+                exc.status_code, {"code": exc.code, "message": exc.message}
+            ) from None
+
+    @app.post("/api/v1/studio/editions/{edition_id}/review-moderation")
+    def studio_review_moderation(
+        edition_id: str,
+        body: CMSModerationReviewBody,
+        authorization: Annotated[str | None, Header()] = None,
+    ):
+        principal = resolve_principal(authorization, require_token=True)
+        try:
+            return review_edition_moderation(
+                cfg.db_path,
+                reviewer=principal,
+                edition_id=edition_id,
+                approved=body.approved,
+                age_rating=body.age_rating,
+                note=body.note,
+            )
+        except ForbiddenError as exc:
+            raise HTTPException(403, {"code": exc.code, "message": exc.message}) from None
+        except CMSError as exc:
+            raise HTTPException(
+                exc.status_code, {"code": exc.code, "message": exc.message}
+            ) from None
+
+    @app.post("/api/v1/studio/editions/{edition_id}/publish")
+    def studio_publish_edition(
+        edition_id: str,
+        body: CMSPublishBody,
+        authorization: Annotated[str | None, Header()] = None,
+    ):
+        principal = resolve_principal(authorization, require_token=True)
+        try:
+            return publish_edition(
+                cfg.db_path,
+                publisher=principal,
+                edition_id=edition_id,
+                scheduled_publish_at=body.scheduled_publish_at,
+            )
+        except ForbiddenError as exc:
+            raise HTTPException(403, {"code": exc.code, "message": exc.message}) from None
+        except CMSError as exc:
+            raise HTTPException(
+                exc.status_code, {"code": exc.code, "message": exc.message}
+            ) from None
+
+    @app.post("/api/v1/studio/works/{work_id}/unpublish")
+    def studio_unpublish_work(
+        work_id: str,
+        authorization: Annotated[str | None, Header()] = None,
+    ):
+        principal = resolve_principal(authorization, require_token=True)
+        try:
+            return unpublish_work(cfg.db_path, staff=principal, work_id=work_id)
+        except ForbiddenError as exc:
+            raise HTTPException(403, {"code": exc.code, "message": exc.message}) from None
+        except CMSError as exc:
+            raise HTTPException(
+                exc.status_code, {"code": exc.code, "message": exc.message}
+            ) from None
+
+    @app.post("/api/v1/studio/works/{work_id}/rollback")
+    def studio_rollback_work(
+        work_id: str,
+        body: CMSRollbackBody,
+        authorization: Annotated[str | None, Header()] = None,
+    ):
+        principal = resolve_principal(authorization, require_token=True)
+        try:
+            return rollback_work_edition(
+                cfg.db_path,
+                staff=principal,
+                work_id=work_id,
+                target_edition_id=body.target_edition_id,
+                reason=body.reason,
+            )
+        except ForbiddenError as exc:
+            raise HTTPException(403, {"code": exc.code, "message": exc.message}) from None
+        except CMSError as exc:
+            raise HTTPException(
+                exc.status_code, {"code": exc.code, "message": exc.message}
+            ) from None
+
+    @app.get("/api/v1/studio/published-works")
+    def studio_public_works():
+        return list_public_cms_works(cfg.db_path)
+
+    @app.get("/api/v1/studio/works/{work_id}/dashboard")
+    def studio_creator_dashboard(
+        work_id: str,
+        authorization: Annotated[str | None, Header()] = None,
+    ):
+        principal = resolve_principal(authorization, require_token=True)
+        try:
+            return creator_dashboard_stats(
+                cfg.db_path, principal=principal, work_id=work_id
+            )
+        except ForbiddenError as exc:
+            raise HTTPException(403, {"code": exc.code, "message": exc.message}) from None
+        except CMSError as exc:
+            raise HTTPException(
+                exc.status_code, {"code": exc.code, "message": exc.message}
+            ) from None
+
+    @app.get("/api/v1/studio/works/{work_id}/audit")
+    def studio_work_audit(
+        work_id: str,
+        authorization: Annotated[str | None, Header()] = None,
+    ):
+        principal = resolve_principal(authorization, require_token=True)
+        try:
+            return list_cms_publish_audit(cfg.db_path, staff=principal, work_id=work_id)
+        except ForbiddenError as exc:
+            raise HTTPException(403, {"code": exc.code, "message": exc.message}) from None
+
+    @app.post("/api/v1/reports", status_code=201)
+    def submit_content_report(
+        body: ContentReportBody,
+        authorization: Annotated[str | None, Header()] = None,
+        x_demo_actor: Annotated[str, Header()] = "demo-local",
+    ):
+        principal = resolve_principal(authorization, x_demo_actor)
+        return report_content(
+            cfg.db_path,
+            reporter=principal,
+            work_id=body.work_id,
+            edition_id=body.edition_id,
+            category=body.category,
+            reason=body.reason,
+        )
+
+    @app.get("/studio", include_in_schema=False)
+    def studio_page():
+        file = cfg.web_path / "studio.html"
+        return HTMLResponse(file.read_text(encoding="utf-8"))
 
     @app.get("/api/v1/audio/{scene_id}.mp3")
     def stream_demo(scene_id: str):

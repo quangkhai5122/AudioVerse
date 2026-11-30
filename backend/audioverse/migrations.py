@@ -327,6 +327,93 @@ MIGRATIONS: tuple[Migration, ...] = (
         );
         """,
     ),
+    Migration(
+        version=7,
+        name="007_cms_studio_and_publishing_gates",
+        up_sql="""
+        CREATE TABLE IF NOT EXISTS cms_invitations (
+            id TEXT PRIMARY KEY,
+            email TEXT NOT NULL,
+            target_role TEXT NOT NULL,
+            invited_by TEXT NOT NULL,
+            token_hash TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'pending',
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE IF NOT EXISTS cms_works (
+            id TEXT PRIMARY KEY,
+            owner_id TEXT NOT NULL,
+            title TEXT NOT NULL,
+            description TEXT NOT NULL,
+            genre TEXT NOT NULL,
+            locale TEXT NOT NULL DEFAULT 'vi-VN',
+            mode TEXT NOT NULL DEFAULT 'interactive',
+            age_rating TEXT NOT NULL DEFAULT '16+',
+            status TEXT NOT NULL DEFAULT 'draft',
+            active_edition_id TEXT,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE IF NOT EXISTS cms_editions (
+            id TEXT PRIMARY KEY,
+            work_id TEXT NOT NULL REFERENCES cms_works(id),
+            version INTEGER NOT NULL,
+            author_id TEXT NOT NULL,
+            world_bible_version INTEGER NOT NULL DEFAULT 1,
+            story_json TEXT NOT NULL,
+            content_sha256 TEXT NOT NULL,
+            rights_grant_id TEXT,
+            rights_evidence_sha256 TEXT,
+            rights_reviewer_id TEXT,
+            rights_approved_at TEXT,
+            moderation_reviewer_id TEXT,
+            moderation_status TEXT NOT NULL DEFAULT 'pending',
+            moderation_age_rating TEXT,
+            moderation_notes TEXT NOT NULL DEFAULT '',
+            publish_state TEXT NOT NULL DEFAULT 'draft',
+            scheduled_publish_at TEXT,
+            published_at TEXT,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(work_id, version)
+        );
+
+        CREATE TABLE IF NOT EXISTS cms_publish_audit (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            work_id TEXT NOT NULL,
+            edition_id TEXT,
+            actor_id TEXT NOT NULL,
+            actor_role TEXT NOT NULL,
+            action TEXT NOT NULL,
+            detail TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TRIGGER IF NOT EXISTS trg_cms_publish_audit_no_update
+        BEFORE UPDATE ON cms_publish_audit
+        BEGIN
+            SELECT RAISE(ABORT, 'cms_publish_audit table is append-only and immutable');
+        END;
+
+        CREATE TRIGGER IF NOT EXISTS trg_cms_publish_audit_no_delete
+        BEFORE DELETE ON cms_publish_audit
+        BEGIN
+            SELECT RAISE(ABORT, 'cms_publish_audit table is append-only and immutable');
+        END;
+
+        CREATE TABLE IF NOT EXISTS content_reports (
+            id TEXT PRIMARY KEY,
+            work_id TEXT NOT NULL,
+            edition_id TEXT,
+            reporter_id TEXT NOT NULL,
+            category TEXT NOT NULL,
+            reason TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'open',
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+        """,
+    ),
 )
 
 

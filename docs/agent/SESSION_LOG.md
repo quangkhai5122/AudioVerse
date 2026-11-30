@@ -219,3 +219,18 @@
   - `.\.venv\Scripts\python.exe -m compileall -q backend scripts` & `.\.venv\Scripts\python.exe -m ruff check backend scripts` => exit 0 / `All checks passed!`.
 - **Tests NOT RUN and why:** Live paid vendor cloud TTS APIs (disabled pending commercial contract & budget signoff); native iOS build requires macOS/Xcode.
 - **Task state and next exact action:** `T007` DONE on `main`. Next task: **T008 — Authoring CMS and content publishing gate** (`READY`).
+
+## 2026-12-01 01:08 +07 — T008 Authoring CMS, Quarantined Upload & Maker-Checker Publishing Gate
+- **Branch/commit baseline:** `main` at `839dd1fd8e46ab1928b46f3d8d891e703f45407b` (`origin/main`), clean working tree.
+- **Objective and exact files changed:**
+  - Updated `backend/audioverse/migrations.py` with Migration `007_cms_studio_and_publishing_gates` (`cms_invitations`, `cms_works`, `cms_editions`, append-only `cms_publish_audit` with DB `BEFORE UPDATE/DELETE` immutability triggers, and `content_reports`).
+  - Created `backend/audioverse/cms.py` implementing RBAC role invitations (`CMS-01`, `CMS-12`), draft work/edition/world-bible versioning & graph reachability/ending validation (`CMS-02`–`CMS-04`), quarantined audio+transcript upload with size quota, malware signature filter & Audio QC (`CMS-05`, `CMS-06`), maker-checker rights & age moderation reviews strictly blocking creator and staff self-approval (`CMS-07`, `SEC-15`), scheduled release & unpublish (`CMS-08`, `CAT-09`), immutable edition rollback (`CMS-09`), owner-scoped creator dashboard (`CMS-10`), and listener content reporting (`SEC-15`).
+  - Added localhost Studio overview `web/studio.html` (`GET /studio`), wired all `/api/v1/studio/*` and `/api/v1/reports` routes in `backend/audioverse/main.py`, and added full lifecycle & negative tests in `backend/tests/test_cms.py`.
+  - Updated `CMS-01`–`CMS-10`, `CMS-12`, `CAT-09`, and `SEC-15` from `PLANNED` to `DEMO` in `docs/product/requirements.psv` and regenerated `docs/product/FUNCTIONAL_SPEC.md`. Updated `docs/engineering/API.md`, `docs/operations/TEST_STRATEGY.md`, `docs/tasks/T008_CREATOR_CMS.md`, `docs/agent/PROJECT_STATE.md`, `docs/agent/CURRENT_TASK.md`, `docs/agent/BACKLOG.md`, `CHANGELOG.md`, and `SHA256SUMS.txt`.
+- **Decisions / ADR reference:** Implements `CONTENT_PIPELINE.md` and `CONTENT_SAFETY.md` separation-of-duties and quarantine-first gates.
+- **Tests RUN:**
+  - `.\.venv\Scripts\python.exe -m pytest -p no:cacheprovider --basetemp=".venv\pytest_tmp"` => **43 passed, 1 warning**.
+  - `.\.venv\Scripts\python.exe scripts/check_repo.py` => `Integrity PASS: 11 scenes, 182 requirements, assets and agent docs`.
+  - `.\.venv\Scripts\python.exe -m compileall -q backend scripts` & `.\.venv\Scripts\python.exe -m ruff check backend scripts` => exit 0 / `All checks passed!`.
+- **Tests NOT RUN and why:** Native iOS build/Simulator (requires macOS/Xcode).
+- **Task state and next exact action:** `T008` DONE on `main`. Next task: **T009 — Story state versioning, branching editor & migrations** (`READY`).

@@ -1,5 +1,10 @@
 # Changelog
 
+## T008 authoring CMS, quarantined upload & maker-checker publishing gate — 2026-12-01
+- Added Migration `007_cms_studio_and_publishing_gates` (`cms_invitations`, `cms_works`, `cms_editions`, append-only `cms_publish_audit` with DB immutability triggers, `content_reports`).
+- Implemented Content Studio APIs and workflow in `backend/audioverse/cms.py` and `web/studio.html`: RBAC role invitations, draft work/edition/world-bible versioning, graph reachability/ending validation, quarantined audio+transcript upload with quota/malware/QC checks, maker-checker rights and age moderation reviews blocking self-approval, future-scheduled publishing, unpublish, immutable edition rollback, owner-scoped creator dashboard, and listener reporting (`CMS-01`–`CMS-10`, `CMS-12`, `CAT-09`, `SEC-15`).
+- Expanded backend tests to 43 passing tests.
+
 ## T007 TTS provider adapters, Vietnamese pronunciation dictionary, QC pipeline & benchmark — 2026-12-01
 - Added Migration `006_tts_jobs_cache_and_quarantine` (`tts_jobs`, `tts_cache`, `quarantined_audio_uploads`).
 - Implemented swappable TTS provider adapter interface (`FptAiSimulatedAdapter`, `GoogleChirpSimulatedAdapter`, `DisabledCloudTTSAdapter`), Vietnamese pronunciation dictionary, audio QC/normalization metadata, sentence-aligned transcript timestamps, pre-rendered branch clip resolution, cost-based routing with bounded failover, idempotent job queue, rights- and actor-scoped synthesis cache, quarantined human narration upload, fail-closed voice cloning consent gate, and p50/p95 benchmark in `backend/audioverse/tts.py` and `scripts/benchmark_tts.py` (`TTS-02`–`TTS-12`, `TTS-14`, `LOC-02`).

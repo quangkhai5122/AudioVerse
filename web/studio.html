@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AudioVerse Content Studio (Local R2 Demo)</title>
+  <link rel="stylesheet" href="/web/style.css">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>AudioVerse Content Studio</h1>
+      <p>Cổng biên tập, kiểm định bản quyền hai lớp (maker-checker) và kiểm duyệt an toàn nội dung (chỉ chạy localhost).</p>
+    </header>
+    <section class="card">
+      <h2>Quy trình xuất bản bắt buộc</h2>
+      <ol>
+        <li><strong>Tạo tác phẩm &amp; bản nháp (Creator):</strong> <code>POST /api/v1/studio/works</code> &amp; <code>POST /api/v1/studio/works/{work_id}/editions</code> (kiểm tra đồ thị nhánh, world bible, kết cục).</li>
+        <li><strong>Tải âm thanh cách ly (Quarantine):</strong> <code>POST /api/v1/studio/uploads</code> (kiểm tra định dạng, hạn mức, SHA-256, mã độc và Audio QC; không phát công khai).</li>
+        <li><strong>Nộp bằng chứng bản quyền:</strong> <code>POST /api/v1/studio/editions/{edition_id}/submit-review</code>.</li>
+        <li><strong>Phê duyệt độc lập (Rights Officer / Legal Reviewer):</strong> <code>POST /api/v1/studio/editions/{edition_id}/review-rights</code> &amp; <code>review-moderation</code> (chặn tuyệt đối creator tự duyệt).</li>
+        <li><strong>Xuất bản / Hẹn giờ / Rollback:</strong> <code>POST /api/v1/studio/editions/{edition_id}/publish</code> &amp; <code>rollback</code>.</li>
+      </ol>
+      <p><a href="/">← Quay lại trải nghiệm nghe thử</a> · <a href="/docs">Mở tài liệu OpenAPI (/docs)</a></p>
+    </section>
+  </main>
+</body>
+</html>

@@ -53,7 +53,7 @@ Priority P0 means critical to core architecture, not release-ready. P1 commercia
 | `CAT-06` | P1 | PLANNED | Work page with episodes and duration | Metadata matches actual audio sequence |
 | `CAT-07` | P1 | DEMO | Creator credits and verified source label | Listener sees legally appropriate attribution |
 | `CAT-08` | P1 | DEMO | Explicit human versus AI voice labels | Every play screen identifies synthetic narration |
-| `CAT-09` | P1 | PLANNED | Published schedule and next episode | Scheduled episode not accessible before release |
+| `CAT-09` | P1 | DEMO | Published schedule and next episode | Scheduled episode not accessible before release |
 | `CAT-10` | P1 | PLANNED | Age and content warnings | Sensitive content filtered according to user settings |
 | `CAT-11` | P2 | PLANNED | Editorial featured lists and playlists | Editor changes lists with approval history |
 | `CAT-12` | P2 | PLANNED | Multilingual metadata for expansion | Locale fallback never alters canonical original text |
@@ -185,18 +185,18 @@ Priority P0 means critical to core architecture, not release-ready. P1 commercia
 
 | ID | Priority | Status | Behavior | Acceptance criterion |
 |---|---|---|---|---|
-| `CMS-01` | P1 | PLANNED | Creator and reviewer invitation workflow | Distinct roles and approvals enforced |
-| `CMS-02` | P1 | PLANNED | Work metadata and edition editor | Draft publish state explicit and versioned |
-| `CMS-03` | P1 | PLANNED | Episode and scene graph editor | Author validates nodes edges reachability and endings |
-| `CMS-04` | P1 | PLANNED | Story world/character bible editor | Changes require versioning and review |
-| `CMS-05` | P1 | PLANNED | Secure audio and transcript upload | Quota file type checksum malware checks |
-| `CMS-06` | P1 | PLANNED | Technical audio QC and preview | Waveform duration clipping checked before publish |
-| `CMS-07` | P1 | PLANNED | Rights and age content review workflow | Cannot publish without approval gates |
-| `CMS-08` | P1 | PLANNED | Episode scheduling and unpublishing | Publication times and rights windows respected |
-| `CMS-09` | P1 | PLANNED | Rollback published edition | Existing listeners retain compatible run versions |
-| `CMS-10` | P1 | PLANNED | Creator performance dashboard | Only authorized statistics shown |
+| `CMS-01` | P1 | DEMO | Creator and reviewer invitation workflow | Distinct roles and approvals enforced |
+| `CMS-02` | P1 | DEMO | Work metadata and edition editor | Draft publish state explicit and versioned |
+| `CMS-03` | P1 | DEMO | Episode and scene graph editor | Author validates nodes edges reachability and endings |
+| `CMS-04` | P1 | DEMO | Story world/character bible editor | Changes require versioning and review |
+| `CMS-05` | P1 | DEMO | Secure audio and transcript upload | Quota file type checksum malware checks |
+| `CMS-06` | P1 | DEMO | Technical audio QC and preview | Waveform duration clipping checked before publish |
+| `CMS-07` | P1 | DEMO | Rights and age content review workflow | Cannot publish without approval gates |
+| `CMS-08` | P1 | DEMO | Episode scheduling and unpublishing | Publication times and rights windows respected |
+| `CMS-09` | P1 | DEMO | Rollback published edition | Existing listeners retain compatible run versions |
+| `CMS-10` | P1 | DEMO | Creator performance dashboard | Only authorized statistics shown |
 | `CMS-11` | P2 | PLANNED | Narrative quality editorial review queues | Editors approve scene generations for fixed library |
-| `CMS-12` | P2 | PLANNED | Multiple staff reviewer roles | Separation of duties enforced and audited |
+| `CMS-12` | P2 | DEMO | Multiple staff reviewer roles | Separation of duties enforced and audited |
 
 ## Billing
 
@@ -252,7 +252,7 @@ Priority P0 means critical to core architecture, not release-ready. P1 commercia
 | `SEC-12` | P1 | DEMO | Tamper evident event and reviewer audit | Published decisions attributable to authorized reviewers |
 | `SEC-13` | P1 | PLANNED | Offboarding and privileged access review | Staff deprovisioning revokes content access quickly |
 | `SEC-14` | P1 | DEMO | Backup recovery and multi-tenant isolation tests | Data loss or cross-tenant leak tests block release |
-| `SEC-15` | P1 | PLANNED | Content moderation and user reporting | Harmful unreviewed public stories cannot publish |
+| `SEC-15` | P1 | DEMO | Content moderation and user reporting | Harmful unreviewed public stories cannot publish |
 
 ## Recommendation
 
