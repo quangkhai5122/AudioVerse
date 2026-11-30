@@ -144,19 +144,19 @@ Priority P0 means critical to core architecture, not release-ready. P1 commercia
 | ID | Priority | Status | Behavior | Acceptance criterion |
 |---|---|---|---|---|
 | `TTS-01` | P0 | DEMO | Original demo MP3s created by local TTS | 11 synthetic files playable from original script |
-| `TTS-02` | P1 | PLANNED | Cloud TTS provider adapter interface | API output normalized with checksum and metadata |
-| `TTS-03` | P1 | PLANNED | Provider selection per voice language and cost | Routing logs cost and fallback decision |
-| `TTS-04` | P1 | PLANNED | Pronunciation dictionary for Vietnamese names | Proper names read consistently across chapters |
-| `TTS-05` | P1 | PLANNED | Human narrator audio ingestion with QC | Uploaded file remains quarantined until licensed and reviewed |
-| `TTS-06` | P1 | PLANNED | Loudness normalization and codec transcode | Output conforms to publishing preset and manifests |
-| `TTS-07` | P1 | PLANNED | Transcript and scene alignment | Correct text audio segment mapping saved |
-| `TTS-08` | P1 | PLANNED | Pre-render authored branch clips | Prepared clip can play without LLM call |
-| `TTS-09` | P1 | PLANNED | Audio synthesis job queue and retry | Idempotent render jobs avoid duplicate charges |
-| `TTS-10` | P1 | PLANNED | Cache matching same rights version and text | No cross-user leak of private generated content |
-| `TTS-11` | P1 | PLANNED | TTS first-audio latency measurement | Provider p50 p95 recorded per length and locale |
-| `TTS-12` | P1 | PLANNED | Audio provenance and model version metadata | Every released audio linked to rights and model |
+| `TTS-02` | P1 | DEMO | Cloud TTS provider adapter interface | API output normalized with checksum and metadata |
+| `TTS-03` | P1 | DEMO | Provider selection per voice language and cost | Routing logs cost and fallback decision |
+| `TTS-04` | P1 | DEMO | Pronunciation dictionary for Vietnamese names | Proper names read consistently across chapters |
+| `TTS-05` | P1 | DEMO | Human narrator audio ingestion with QC | Uploaded file remains quarantined until licensed and reviewed |
+| `TTS-06` | P1 | DEMO | Loudness normalization and codec transcode | Output conforms to publishing preset and manifests |
+| `TTS-07` | P1 | DEMO | Transcript and scene alignment | Correct text audio segment mapping saved |
+| `TTS-08` | P1 | DEMO | Pre-render authored branch clips | Prepared clip can play without LLM call |
+| `TTS-09` | P1 | DEMO | Audio synthesis job queue and retry | Idempotent render jobs avoid duplicate charges |
+| `TTS-10` | P1 | DEMO | Cache matching same rights version and text | No cross-user leak of private generated content |
+| `TTS-11` | P1 | DEMO | TTS first-audio latency measurement | Provider p50 p95 recorded per length and locale |
+| `TTS-12` | P1 | DEMO | Audio provenance and model version metadata | Every released audio linked to rights and model |
 | `TTS-13` | P2 | PLANNED | Optional multi-speaker playback | Speaker attribution correct through scene sequence |
-| `TTS-14` | P2 | PLANNED | Consent-gated voice cloning research | No sample accepted without chain of consent and training right |
+| `TTS-14` | P2 | DEMO | Consent-gated voice cloning research | No sample accepted without chain of consent and training right |
 | `TTS-15` | P2 | PLANNED | Licensed self-host TTS experiments | Weights data and output license audits pass |
 | `TTS-16` | P2 | PLANNED | Expressiveness listener evaluation | Blinded Vietnamese evaluation measures preference |
 
@@ -271,7 +271,7 @@ Priority P0 means critical to core architecture, not release-ready. P1 commercia
 | ID | Priority | Status | Behavior | Acceptance criterion |
 |---|---|---|---|---|
 | `LOC-01` | P1 | PLANNED | Vietnamese UX and narrator labels | All core text supports native Vietnamese typography |
-| `LOC-02` | P1 | PLANNED | Vietnamese place and name pronunciation dictionary | TTS QA catches common Sino-Vietnamese misreadings |
+| `LOC-02` | P1 | DEMO | Vietnamese place and name pronunciation dictionary | TTS QA catches common Sino-Vietnamese misreadings |
 | `LOC-03` | P1 | PLANNED | Low bandwidth listening preset | Player supports compressed audio and retry |
 | `LOC-04` | P1 | PLANNED | Android-first device coverage study | Tests midrange devices and mobile data |
 | `LOC-05` | P1 | PLANNED | Content policy for Vietnamese local regulations | Reviewer signs age/rating and applicable publication category |

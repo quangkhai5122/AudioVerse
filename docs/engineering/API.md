@@ -28,6 +28,10 @@ Base `/api/v1`; JSON UTF-8; IDs opaque. Mutations require idempotency keys and o
 | POST | `/api/v1/runs/{run_id}/restore` | `Bearer` or demo header | 200 restored snapshot; 409 tamper; 404 | Deterministic event replay & hash verification (`INT-18`) |
 | POST | `/api/v1/runs/{run_id}/narrative-draft` | `{idempotency_key,user_intent,provider,territory,allowed_age_rating}` | 201 non-canonical draft + usage; 403/422/429/503 | Gated by `ai_enabled`, `derivative` rights, prompt-injection boundary, budget, schema/world validator & moderation (`NAR-02`–`NAR-12`, `SEC-05`) |
 | GET | `/api/v1/runs/{run_id}/narrative-drafts` | `Bearer` or demo header | 200 draft audit list; 404 | Owner-only non-canonical narrative draft & usage log (`NAR-08`) |
+| POST | `/api/v1/tts/synthesize` | `{work_id,scene_id,text,idempotency_key,locale,voice_id,speed,cache_scope,preferred_provider,max_cost_usd}` | 201 synthesis job + checksum/transcript/provenance; 403/422/503 | Enforces `tts` right, Vietnamese pronunciation dict, cost routing, failover, idempotency & rights-scoped cache (`TTS-02`–`TTS-12`, `LOC-02`) |
+| GET | `/api/v1/tts/prerendered/{scene_id}` | query `territory` | 200 pre-rendered clip provenance; 403/404 | Resolves authorized pre-rendered clip without LLM/TTS (`TTS-08`) |
+| GET | `/api/v1/tts/benchmark` | none | 200 candidate benchmark | Reports p50/p95 first-audio latency & unit cost across `>=2` Vietnamese TTS candidates (`TTS-11`) |
+| POST | `/api/v1/tts/voice-clone/validate` | `{voice_owner_id,consent_record_sha256,explicit_signed_consent}` | 200 or 403 | Fail-closed consent + `voice_clone` + `training` gate (`TTS-14`, `RGT-07`) |
 | POST | `/api/v1/runs/{run_id}/progress` | `{position_ms,playback_speed}` | 200 `{run_id,position_ms,playback_speed,updated_at}`; 401/404/422 | Writes back listening position & speed (`PLY-05`, `PLY-08`) |
 | POST | `/api/v1/me/library/{work_id}` | `{"followed":true}` | 200 `{work_id,followed,updated_at}`; 401/404 | Idempotent library follow/unfollow toggle (`LIB-01`) |
 | GET | `/api/v1/me/library` | `Bearer` or demo header | 200 `{items:[...]}` | Returns followed library works for actor (`LIB-01`) |

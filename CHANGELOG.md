@@ -1,5 +1,10 @@
 # Changelog
 
+## T007 TTS provider adapters, Vietnamese pronunciation dictionary, QC pipeline & benchmark — 2026-12-01
+- Added Migration `006_tts_jobs_cache_and_quarantine` (`tts_jobs`, `tts_cache`, `quarantined_audio_uploads`).
+- Implemented swappable TTS provider adapter interface (`FptAiSimulatedAdapter`, `GoogleChirpSimulatedAdapter`, `DisabledCloudTTSAdapter`), Vietnamese pronunciation dictionary, audio QC/normalization metadata, sentence-aligned transcript timestamps, pre-rendered branch clip resolution, cost-based routing with bounded failover, idempotent job queue, rights- and actor-scoped synthesis cache, quarantined human narration upload, fail-closed voice cloning consent gate, and p50/p95 benchmark in `backend/audioverse/tts.py` and `scripts/benchmark_tts.py` (`TTS-02`–`TTS-12`, `TTS-14`, `LOC-02`).
+- Added `/api/v1/tts/synthesize`, `/api/v1/tts/prerendered/{scene_id}`, `/api/v1/tts/benchmark`, and `/api/v1/tts/voice-clone/validate`; expanded backend tests to 42 passing tests.
+
 ## T006 narrative AI provider adapters, schema/world verifier & safety gates — 2026-12-01
 - Added Migration `005_narrative_drafts_and_generation_audit` (`narrative_drafts` non-canonical audit table) and explicit `ai_enabled=False` gate in `Settings`.
 - Implemented swappable `NarrativeLLMAdapter` gateway (`DeterministicMockAdapter`, `DisabledExternalLLMAdapter`), strict `ScenePlan`/`WriterDraftOutput` Pydantic schemas, canonical world-state contradiction checks, Vietnamese style guide validation, event-grounded episodic memory retrieval, English/Vietnamese prompt-injection defense, safety moderation gate, per-request/run budget caps, bounded retry failover, and safe authored fallback in `backend/audioverse/narrative_ai.py` (`NAR-02`–`NAR-12`, `SEC-05`).

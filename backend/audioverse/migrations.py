@@ -251,6 +251,82 @@ MIGRATIONS: tuple[Migration, ...] = (
         );
         """,
     ),
+    Migration(
+        version=6,
+        name="006_tts_jobs_cache_and_quarantine",
+        up_sql="""
+        CREATE TABLE IF NOT EXISTS tts_jobs (
+            id TEXT PRIMARY KEY,
+            idempotency_key TEXT UNIQUE NOT NULL,
+            actor_id TEXT NOT NULL,
+            work_id TEXT NOT NULL,
+            edition_id TEXT NOT NULL,
+            scene_id TEXT NOT NULL,
+            rights_grant_id TEXT NOT NULL,
+            rights_grant_version INTEGER NOT NULL,
+            cache_key TEXT NOT NULL,
+            cache_scope TEXT NOT NULL,
+            provider TEXT NOT NULL,
+            model_version TEXT NOT NULL,
+            voice_id TEXT NOT NULL,
+            locale TEXT NOT NULL,
+            characters_billed INTEGER NOT NULL,
+            estimated_usd REAL NOT NULL,
+            first_audio_ms INTEGER NOT NULL,
+            duration_ms INTEGER NOT NULL,
+            codec TEXT NOT NULL,
+            loudness_lufs REAL NOT NULL,
+            sha256 TEXT NOT NULL,
+            transcript_segments_json TEXT NOT NULL,
+            status TEXT NOT NULL,
+            retry_count INTEGER NOT NULL DEFAULT 0,
+            cache_hit INTEGER NOT NULL DEFAULT 0,
+            provenance_json TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE IF NOT EXISTS tts_cache (
+            cache_key TEXT PRIMARY KEY,
+            cache_scope TEXT NOT NULL,
+            owner_actor_id TEXT,
+            rights_grant_id TEXT NOT NULL,
+            rights_grant_version INTEGER NOT NULL,
+            provider TEXT NOT NULL,
+            model_version TEXT NOT NULL,
+            voice_id TEXT NOT NULL,
+            sha256 TEXT NOT NULL,
+            duration_ms INTEGER NOT NULL,
+            codec TEXT NOT NULL,
+            loudness_lufs REAL NOT NULL,
+            characters_billed INTEGER NOT NULL,
+            transcript_segments_json TEXT NOT NULL,
+            provenance_json TEXT NOT NULL,
+            revoked_at TEXT,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE IF NOT EXISTS quarantined_audio_uploads (
+            id TEXT PRIMARY KEY,
+            work_id TEXT NOT NULL,
+            edition_id TEXT NOT NULL,
+            scene_id TEXT NOT NULL,
+            uploader_id TEXT NOT NULL,
+            source_type TEXT NOT NULL DEFAULT 'human_narration',
+            filename TEXT NOT NULL,
+            sha256 TEXT NOT NULL,
+            byte_size INTEGER NOT NULL,
+            mime_type TEXT NOT NULL,
+            duration_ms INTEGER NOT NULL DEFAULT 0,
+            loudness_lufs REAL NOT NULL DEFAULT -16.0,
+            clipping_detected INTEGER NOT NULL DEFAULT 0,
+            qc_status TEXT NOT NULL DEFAULT 'quarantine',
+            qc_notes TEXT NOT NULL DEFAULT '',
+            rights_grant_id TEXT,
+            reviewer_id TEXT,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+        """,
+    ),
 )
 
 

@@ -72,6 +72,17 @@ from audioverse.storage import (
     set_library_follow,
     update_playback_progress,
 )
+from audioverse.tts import (
+    DisabledCloudTTSAdapter,
+    FptAiSimulatedAdapter,
+    GoogleChirpSimulatedAdapter,
+    TTSPipeline,
+    TTSPipelineError,
+    TTSRequest,
+    benchmark_tts_candidates,
+    resolve_prerendered_clip,
+    validate_voice_clone_sample,
+)
 
 
 class NewRun(BaseModel):
@@ -151,6 +162,29 @@ class NarrativeDraftBody(BaseModel):
     provider: Literal["mock", "remote"] = "mock"
     territory: str = Field(default="VN", min_length=2, max_length=32)
     allowed_age_rating: Literal["all", "12+", "16+", "18+"] = "16+"
+
+
+class TTSSynthesizeBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    work_id: str = Field(min_length=1, max_length=128)
+    scene_id: str = Field(min_length=1, max_length=128)
+    text: str = Field(min_length=5, max_length=4000)
+    idempotency_key: str = Field(min_length=8, max_length=128, pattern=r"^[A-Za-z0-9_-]+$")
+    locale: str = Field(default="vi-VN", min_length=2, max_length=16)
+    voice_id: str = Field(default="vi-narrator-neutral-1", min_length=2, max_length=64)
+    speed: float = Field(default=1.0, ge=0.8, le=2.0)
+    cache_scope: Literal["shared_prerender", "private_actor"] = "private_actor"
+    preferred_provider: Literal["fpt-ai-pro-sim", "google-chirp-hd-sim", "remote"] | None = None
+    max_cost_usd: float = Field(default=0.02, gt=0.0, le=1.0)
+    territory: str = Field(default="VN", min_length=2, max_length=32)
+
+
+class VoiceCloneValidateBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    voice_owner_id: str = Field(min_length=2, max_length=128)
+    consent_record_sha256: str | None = Field(default=None, max_length=64)
+    explicit_signed_consent: bool = False
+    territory: str = Field(default="VN", min_length=2, max_length=32)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -733,6 +767,86 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(
                 exc.status_code, {"code": exc.code, "message": exc.message}
             ) from None
+
+    # --- TTS Provider Pipeline, Pre-Render Resolution, Cache & Benchmark (T007) ---
+
+    @app.post("/api/v1/tts/synthesize", status_code=201)
+    def tts_synthesize(
+        body: TTSSynthesizeBody,
+        authorization: Annotated[str | None, Header()] = None,
+        x_demo_actor: Annotated[str, Header()] = "demo-local",
+    ):
+        principal = resolve_principal(authorization, x_demo_actor)
+        if body.work_id != story["id"]:
+            raise HTTPException(404, "Work not found")
+        if body.preferred_provider == "remote":
+            pipeline = TTSPipeline(candidates=[DisabledCloudTTSAdapter()])
+        else:
+            pipeline = TTSPipeline(
+                candidates=[FptAiSimulatedAdapter(), GoogleChirpSimulatedAdapter()]
+            )
+        req = TTSRequest(
+            text=body.text,
+            work_id=body.work_id,
+            edition_id=manifest.grant.edition_id,
+            scene_id=body.scene_id,
+            idempotency_key=body.idempotency_key,
+            locale=body.locale,
+            voice_id=body.voice_id,
+            speed=body.speed,
+            cache_scope=body.cache_scope,
+            owner_actor_id=principal.actor_id,
+            preferred_provider=body.preferred_provider,
+            max_cost_usd=body.max_cost_usd,
+            territory=body.territory,
+        )
+        try:
+            return pipeline.synthesize(cfg.db_path, manifest=manifest, req=req)
+        except RightsViolationError as exc:
+            raise HTTPException(403, {"code": exc.code, "message": exc.reason}) from None
+        except TTSPipelineError as exc:
+            raise HTTPException(
+                exc.status_code, {"code": exc.code, "message": exc.message}
+            ) from None
+
+    @app.get("/api/v1/tts/prerendered/{scene_id}")
+    def tts_prerendered(scene_id: str, territory: str = "VN"):
+        try:
+            clip = resolve_prerendered_clip(
+                manifest, cfg.media_path, scene_id, territory=territory
+            )
+        except RightsViolationError as exc:
+            raise HTTPException(403, {"code": exc.code, "message": exc.reason}) from None
+        except TTSPipelineError as exc:
+            raise HTTPException(
+                exc.status_code, {"code": exc.code, "message": exc.message}
+            ) from None
+        if clip is None:
+            raise HTTPException(404, "Pre-rendered clip not found")
+        return clip
+
+    @app.get("/api/v1/tts/benchmark")
+    def tts_benchmark():
+        paragraphs = [scene["text"] for scene in story["scenes"].values()]
+        return benchmark_tts_candidates(paragraphs)
+
+    @app.post("/api/v1/tts/voice-clone/validate")
+    def tts_voice_clone_validate(
+        body: VoiceCloneValidateBody,
+        authorization: Annotated[str | None, Header()] = None,
+        x_demo_actor: Annotated[str, Header()] = "demo-local",
+    ):
+        _ = resolve_principal(authorization, x_demo_actor)
+        try:
+            return validate_voice_clone_sample(
+                manifest,
+                voice_owner_id=body.voice_owner_id,
+                consent_record_sha256=body.consent_record_sha256,
+                explicit_signed_consent=body.explicit_signed_consent,
+                territory=body.territory,
+            )
+        except RightsViolationError as exc:
+            raise HTTPException(403, {"code": exc.code, "message": exc.reason}) from None
 
     @app.get("/api/v1/audio/{scene_id}.mp3")
     def stream_demo(scene_id: str):

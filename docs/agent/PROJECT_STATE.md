@@ -1,12 +1,15 @@
 # PROJECT_STATE — Canonical project memory
 
-**Updated:** 2026-12-01 | **Stage:** R2 in progress (`T000`–`T006` DONE; `T007` TTS API adapters next) | **Task completed:** T006 Narrative AI provider adapters & schema verifier
+**Updated:** 2026-12-01 | **Stage:** R2 in progress (`T000`–`T007` DONE; `T008` Authoring CMS next) | **Task completed:** T007 TTS API adapters + benchmark & audio pipeline
 
-Evidence: [ONBOARDING_AUDIT_20261117.md](ONBOARDING_AUDIT_20261117.md), [T001_FLUTTER_BOOTSTRAP.md](../tasks/T001_FLUTTER_BOOTSTRAP.md), [T002_RIGHTS_PROVENANCE.md](../tasks/T002_RIGHTS_PROVENANCE.md), [T003_AUTH_POSTGRES.md](../tasks/T003_AUTH_POSTGRES.md), [T004_SECURE_MEDIA.md](../tasks/T004_SECURE_MEDIA.md), [T005_PLAYER_LIFECYCLE.md](../tasks/T005_PLAYER_LIFECYCLE.md), [T006_NARRATIVE_ADAPTERS.md](../tasks/T006_NARRATIVE_ADAPTERS.md), and [SESSION_LOG.md](SESSION_LOG.md).
+Evidence: [ONBOARDING_AUDIT_20261117.md](ONBOARDING_AUDIT_20261117.md), [T001_FLUTTER_BOOTSTRAP.md](../tasks/T001_FLUTTER_BOOTSTRAP.md), [T002_RIGHTS_PROVENANCE.md](../tasks/T002_RIGHTS_PROVENANCE.md), [T003_AUTH_POSTGRES.md](../tasks/T003_AUTH_POSTGRES.md), [T004_SECURE_MEDIA.md](../tasks/T004_SECURE_MEDIA.md), [T005_PLAYER_LIFECYCLE.md](../tasks/T005_PLAYER_LIFECYCLE.md), [T006_NARRATIVE_ADAPTERS.md](../tasks/T006_NARRATIVE_ADAPTERS.md), [T007_TTS_ADAPTERS.md](../tasks/T007_TTS_ADAPTERS.md), and [SESSION_LOG.md](SESSION_LOG.md).
 
 ## DONE — verified locally, not production acceptance
-- FastAPI catalog/work/rights/auth/me/admin/playback/downloads/media/run/choice/progress/history/restore/narrative-draft API and loopback HTTP/static delivery.
+- FastAPI catalog/work/rights/auth/me/admin/playback/downloads/media/run/choice/progress/history/restore/narrative-draft/tts API and loopback HTTP/static delivery.
 - Original demo graph: 11 scenes, all authored branches reachable, exactly 3 reachable endings.
+- **T007 TTS Provider Adapters, Vietnamese Pronunciation Dictionary, QC Pipeline & Benchmark (`backend/audioverse/tts.py`, `backend/audioverse/migrations.py`, `scripts/benchmark_tts.py`, `backend/audioverse/main.py`):**
+  - Migration `006_tts_jobs_cache_and_quarantine` (`tts_jobs`, `tts_cache`, `quarantined_audio_uploads`).
+  - Swappable `TTSProviderCandidate` interface (`FptAiSimulatedAdapter`, `GoogleChirpSimulatedAdapter`, `DisabledCloudTTSAdapter`), cost/locale routing with bounded retry failover (`TTS-02`, `TTS-03`), Vietnamese pronunciation dictionary (`TTS-04`, `LOC-02`), quarantined human narration upload with audio QC (`TTS-05`, `TTS-06`), sentence-aligned transcript timestamps (`TTS-07`), pre-rendered branch clip resolution (`TTS-08`), idempotent synthesis queue (`TTS-09`), rights- & actor-scoped synthesis cache with grant revocation (`TTS-10`), p50/p95 first-audio benchmark across 2 Vietnamese candidates (`TTS-11`), full audio provenance (`TTS-12`), and fail-closed voice cloning consent gate (`TTS-14`, `RGT-07`).
 - **T006 Narrative AI Provider Adapters, Schema/World Verifier & Safety Gates (`backend/audioverse/narrative_ai.py`, `backend/audioverse/ai.py`, `backend/audioverse/migrations.py`, `backend/audioverse/main.py`):**
   - Migration `005_narrative_drafts_and_generation_audit` (`narrative_drafts` non-canonical audit table with `(run_id, idempotency_key)` uniqueness).
   - Swappable `NarrativeLLMAdapter` interface (`DeterministicMockAdapter`, `DisabledExternalLLMAdapter`), strict Pydantic `ScenePlan`/`WriterDraftOutput` schemas, deterministic world-state & Vietnamese style validator (`NAR-02`–`NAR-06`), event-grounded episodic memory retrieval (`NAR-07`), prompt/usage logging & budget caps (`NAR-08`, `NAR-09`), English/Vietnamese prompt-injection defense (`NAR-10`, `SEC-05`), safety moderation & age-tag gate (`NAR-11`), and bounded retry failover with safe authored fallback (`NAR-12`).
@@ -28,15 +31,15 @@ Evidence: [ONBOARDING_AUDIT_20261117.md](ONBOARDING_AUDIT_20261117.md), [T001_FL
 - **T001 Flutter Bootstrap & Android Emulator E2E Validation:**
   - Flutter `3.50.0` (Dart `3.14.0`) at `D:\flutter` and Android SDK (`platforms;android-35/36`, `build-tools;35.0.0/36.0.0`, `ndk;28.2.13676358`, `cmake;3.22.1`, `emulator` `37.2.13.0`, `platform-tools` `37.0.1`) at `D:\Android\Sdk`.
   - `flutter analyze` (**0 issues**), `flutter test` (**7/7 widget tests passed**), `flutter build apk --debug`, and live headless Android 15 (API 35) emulator E2E verification all passed.
-- Windows Python 3.13.9 isolated `.venv`: **39 backend tests passed, 1 Starlette/httpx deprecation warning**. Repository check: **11 scenes, 182 requirements**. Compilation, full configured Ruff, JavaScript syntax, and pip dependency consistency pass.
+- Windows Python 3.13.9 isolated `.venv`: **42 backend tests passed, 1 Starlette/httpx deprecation warning**. Repository check: **11 scenes, 182 requirements**. Compilation, full configured Ruff, JavaScript syntax, and pip dependency consistency pass.
 
 ## PARTIAL — code or limited checks, acceptance incomplete
 - Browser experience: HTML/JS/CSS and HTTP path verified, `A08` error-preservation and `409` refresh fixed in `web/app.js`, plus live browser verification of `http://127.0.0.1:8765/` and Flutter Web preview `http://127.0.0.1:8766/`.
 - Mobile iOS & physical device background media: `mobile/ios` wrapper generated, but iOS build/Simulator execution requires macOS/Xcode (unrun on Windows). Physical lockscreen/Bluetooth headset controls on real devices remain part of device release QA (`PLY-03`, `PLY-17`).
 
 ## PLANNED — not implemented
-- TTS API adapters, Vietnamese pronunciation dictionary, audio normalization/QC, synthesis job queue & cache (`T007` next).
-- Creator/reviewer web CMS, content versioning/branching editor, telemetry/cost ledger & circuit breakers (`T008`, `T009`, `T010`).
+- Authoring CMS, quarantined uploads, maker-checker rights reviewer & publish/rollback gate (`T008` next).
+- Story state versioning, branching editor validators, event schema migrations, telemetry/cost ledger & provider circuit breaker (`T009`, `T010`).
 - Payments, store receipts/entitlements, royalty settlement, analytics and commercial operations (`T011`).
 
 ## BLOCKED
@@ -44,5 +47,5 @@ Evidence: [ONBOARDING_AUDIT_20261117.md](ONBOARDING_AUDIT_20261117.md), [T001_FL
 - Public/commercial launch (`T011`–`T014`): expert Vietnam classification/privacy review, documented per-asset rights/voice approval, security/auth/media foundation, mobile QA and store/payment gates remain unmet.
 
 ## Git / next task
-- Active branch: `main` (tracking `origin/main`), containing all verified `T000`–`T006` work.
-- Next: **T007 — TTS API adapters + benchmark & audio pipeline** (`READY`).
+- Active branch: `main` (tracking `origin/main`), containing all verified `T000`–`T007` work.
+- Next: **T008 — Authoring CMS and content publishing gate** (`READY`).

@@ -204,3 +204,18 @@
   - `.\.venv\Scripts\python.exe -m ruff check backend scripts` => `All checks passed!`.
 - **Tests NOT RUN and why:** External paid LLM API calls intentionally disabled (zero paid inference in CI/demo); iOS native build requires macOS/Xcode.
 - **Task state and next exact action:** `T006` DONE on `main`. Next task: **T007 — TTS API adapters + benchmark & audio pipeline** (`READY`).
+
+## 2026-12-01 01:02 +07 — T007 TTS Provider Adapters, Vietnamese Pronunciation Dictionary, QC Pipeline & Benchmark
+- **Branch/commit baseline:** `main` at `d868d5d5617e189498e52e782232acdd5b919048` (`origin/main`), clean working tree.
+- **Objective and exact files changed:**
+  - Created `backend/audioverse/tts.py` implementing swappable `TTSProviderCandidate` adapters (`FptAiSimulatedAdapter`, `GoogleChirpSimulatedAdapter`, `DisabledCloudTTSAdapter`), Vietnamese proper-name/acronym/unit pronunciation dictionary (`apply_pronunciation_dictionary`, `TTS-04`, `LOC-02`), audio header/silence/clipping QC & normalization metadata (`normalize_and_qc_audio`, `TTS-05`, `TTS-06`), sentence-aligned transcript timestamps (`align_transcript_segments`, `TTS-07`), pre-rendered branch clip resolution (`resolve_prerendered_clip`, `TTS-08`), cost-based provider routing with bounded retries & failover (`TTS-02`, `TTS-03`), idempotent synthesis jobs (`TTS-09`), rights- & actor-scoped synthesis cache with revocation (`TTS-10`), quarantined human narration ingestion (`ingest_human_narration_quarantine`), fail-closed voice cloning consent gate (`validate_voice_clone_sample`, `TTS-14`, `RGT-07`), and multi-candidate benchmark (`benchmark_tts_candidates`, `TTS-11`).
+  - Updated `backend/audioverse/migrations.py` with Migration `006_tts_jobs_cache_and_quarantine` (`tts_jobs`, `tts_cache`, `quarantined_audio_uploads`), `backend/audioverse/main.py` (`POST /api/v1/tts/synthesize`, `GET /api/v1/tts/prerendered/{scene_id}`, `GET /api/v1/tts/benchmark`, `POST /api/v1/tts/voice-clone/validate`), and added `scripts/benchmark_tts.py` and `backend/tests/test_tts_pipeline.py`.
+  - Updated `TTS-02`–`TTS-12`, `TTS-14`, and `LOC-02` from `PLANNED` to `DEMO` in `docs/product/requirements.psv` and regenerated `docs/product/FUNCTIONAL_SPEC.md`. Updated `docs/engineering/API.md`, `docs/operations/TEST_STRATEGY.md`, `docs/tasks/T007_TTS_ADAPTERS.md`, `docs/agent/PROJECT_STATE.md`, `docs/agent/CURRENT_TASK.md`, `docs/agent/BACKLOG.md`, `CHANGELOG.md`, and `SHA256SUMS.txt`.
+- **Decisions / ADR reference:** Implements ADR-005 (API-first adapter benchmarking before training), ADR-007 (strict voice-cloning consent + training separation), and ADR-008 (pre-render > rights-scoped cache > bounded synthesis).
+- **Tests RUN:**
+  - `.\.venv\Scripts\python.exe -m pytest -p no:cacheprovider --basetemp=".venv\pytest_tmp"` => **42 passed, 1 warning**.
+  - `.\.venv\Scripts\python.exe scripts/benchmark_tts.py` => evaluated 11 Vietnamese demo scenes across `fpt-ai-pro-sim` and `google-chirp-hd-sim` with pronunciation replacements, p50/p95 latencies, and estimated USD/hour.
+  - `.\.venv\Scripts\python.exe scripts/check_repo.py` => `Integrity PASS: 11 scenes, 182 requirements, assets and agent docs`.
+  - `.\.venv\Scripts\python.exe -m compileall -q backend scripts` & `.\.venv\Scripts\python.exe -m ruff check backend scripts` => exit 0 / `All checks passed!`.
+- **Tests NOT RUN and why:** Live paid vendor cloud TTS APIs (disabled pending commercial contract & budget signoff); native iOS build requires macOS/Xcode.
+- **Task state and next exact action:** `T007` DONE on `main`. Next task: **T008 — Authoring CMS and content publishing gate** (`READY`).

@@ -83,19 +83,19 @@ NAR-16|Narrative AI|P2|PLANNED|Controlled narrative memory compression|Summary d
 NAR-17|Narrative AI|P2|PLANNED|Narrative diversity without plot contradiction|Variation bounded to presentation not canon
 NAR-18|Narrative AI|P2|PLANNED|Model audit and rollback|New provider version can be rolled back per story
 TTS-01|Audio/TTS|P0|DEMO|Original demo MP3s created by local TTS|11 synthetic files playable from original script
-TTS-02|Audio/TTS|P1|PLANNED|Cloud TTS provider adapter interface|API output normalized with checksum and metadata
-TTS-03|Audio/TTS|P1|PLANNED|Provider selection per voice language and cost|Routing logs cost and fallback decision
-TTS-04|Audio/TTS|P1|PLANNED|Pronunciation dictionary for Vietnamese names|Proper names read consistently across chapters
-TTS-05|Audio/TTS|P1|PLANNED|Human narrator audio ingestion with QC|Uploaded file remains quarantined until licensed and reviewed
-TTS-06|Audio/TTS|P1|PLANNED|Loudness normalization and codec transcode|Output conforms to publishing preset and manifests
-TTS-07|Audio/TTS|P1|PLANNED|Transcript and scene alignment|Correct text audio segment mapping saved
-TTS-08|Audio/TTS|P1|PLANNED|Pre-render authored branch clips|Prepared clip can play without LLM call
-TTS-09|Audio/TTS|P1|PLANNED|Audio synthesis job queue and retry|Idempotent render jobs avoid duplicate charges
-TTS-10|Audio/TTS|P1|PLANNED|Cache matching same rights version and text|No cross-user leak of private generated content
-TTS-11|Audio/TTS|P1|PLANNED|TTS first-audio latency measurement|Provider p50 p95 recorded per length and locale
-TTS-12|Audio/TTS|P1|PLANNED|Audio provenance and model version metadata|Every released audio linked to rights and model
+TTS-02|Audio/TTS|P1|DEMO|Cloud TTS provider adapter interface|API output normalized with checksum and metadata
+TTS-03|Audio/TTS|P1|DEMO|Provider selection per voice language and cost|Routing logs cost and fallback decision
+TTS-04|Audio/TTS|P1|DEMO|Pronunciation dictionary for Vietnamese names|Proper names read consistently across chapters
+TTS-05|Audio/TTS|P1|DEMO|Human narrator audio ingestion with QC|Uploaded file remains quarantined until licensed and reviewed
+TTS-06|Audio/TTS|P1|DEMO|Loudness normalization and codec transcode|Output conforms to publishing preset and manifests
+TTS-07|Audio/TTS|P1|DEMO|Transcript and scene alignment|Correct text audio segment mapping saved
+TTS-08|Audio/TTS|P1|DEMO|Pre-render authored branch clips|Prepared clip can play without LLM call
+TTS-09|Audio/TTS|P1|DEMO|Audio synthesis job queue and retry|Idempotent render jobs avoid duplicate charges
+TTS-10|Audio/TTS|P1|DEMO|Cache matching same rights version and text|No cross-user leak of private generated content
+TTS-11|Audio/TTS|P1|DEMO|TTS first-audio latency measurement|Provider p50 p95 recorded per length and locale
+TTS-12|Audio/TTS|P1|DEMO|Audio provenance and model version metadata|Every released audio linked to rights and model
 TTS-13|Audio/TTS|P2|PLANNED|Optional multi-speaker playback|Speaker attribution correct through scene sequence
-TTS-14|Audio/TTS|P2|PLANNED|Consent-gated voice cloning research|No sample accepted without chain of consent and training right
+TTS-14|Audio/TTS|P2|DEMO|Consent-gated voice cloning research|No sample accepted without chain of consent and training right
 TTS-15|Audio/TTS|P2|PLANNED|Licensed self-host TTS experiments|Weights data and output license audits pass
 TTS-16|Audio/TTS|P2|PLANNED|Expressiveness listener evaluation|Blinded Vietnamese evaluation measures preference
 RGT-01|Rights|P0|DEMO|Fail-closed demo stream and derivative action checks|Unlisted rights rejected by code and unit test
@@ -175,7 +175,7 @@ REC-05|Recommendation|P2|PLANNED|Explore-exploit experiment framework|Ranking ev
 REC-06|Recommendation|P2|PLANNED|Content age and rights filter before ranking|Never recommends unavailable or restricted audio
 REC-07|Recommendation|P2|PLANNED|Personalized listening history summaries|Data surfaced only to its account owner
 LOC-01|Localization|P1|PLANNED|Vietnamese UX and narrator labels|All core text supports native Vietnamese typography
-LOC-02|Localization|P1|PLANNED|Vietnamese place and name pronunciation dictionary|TTS QA catches common Sino-Vietnamese misreadings
+LOC-02|Localization|P1|DEMO|Vietnamese place and name pronunciation dictionary|TTS QA catches common Sino-Vietnamese misreadings
 LOC-03|Localization|P1|PLANNED|Low bandwidth listening preset|Player supports compressed audio and retry
 LOC-04|Localization|P1|PLANNED|Android-first device coverage study|Tests midrange devices and mobile data
 LOC-05|Localization|P1|PLANNED|Content policy for Vietnamese local regulations|Reviewer signs age/rating and applicable publication category
