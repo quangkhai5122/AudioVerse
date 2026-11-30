@@ -250,3 +250,21 @@
   - `.\.venv\Scripts\python.exe -m compileall -q backend scripts` & `.\.venv\Scripts\python.exe -m ruff check backend scripts` => exit 0 / `All checks passed!`.
 - **Tests NOT RUN and why:** Native iOS build/Simulator (requires macOS/Xcode).
 - **Task state and next exact action:** `T009` DONE on `main`. Next task: **T010 — Analytics, cost ledger, provider circuit breaker** (`READY`).
+
+## 2026-12-01 01:17 +07 — T010 Telemetry, Atomic AI Cost Ledger, Circuit Breakers & Kill Switches (R2 Complete)
+- **Branch/commit baseline:** `main` at `dd891078e7716dd35dbea5b1d9e3e79dd74120f9` (`origin/main`), clean working tree.
+- **Objective and exact files changed:**
+  - Updated `backend/audioverse/migrations.py` with Migration `009_telemetry_cost_ledger_and_kill_switches` (`user_privacy_preferences`, `telemetry_events`, append-only `ai_cost_ledger` with DB `BEFORE UPDATE/DELETE` immutability triggers, `feature_kill_switches`, `provider_circuit_state`, `alert_incidents`).
+  - Created `backend/audioverse/telemetry.py` implementing privacy-aware event taxonomy with explicit opt-out & PII/raw-text redaction (`OPS-01`, `OPS-05`, `LIB-07`), atomic idempotent AI spend ledger calculating USD/VND from actual billable units (`BIL-07`, `OPS-04`), per-user & global spend ceilings with overspend alerting (`BIL-08`, `OPS-08`), provider circuit breaker (`OPS-03`), remote feature kill switch (`OPS-07`), and staff operational dashboard (`OPS-01`–`OPS-08`).
+  - Wired `/api/v1/me/privacy/analytics`, `/api/v1/telemetry/events`, `/api/v1/ops/cost-ledger/debit`, `/api/v1/admin/kill-switches/{switch_key}`, `/api/v1/admin/circuit-breakers/{provider}/reset`, `/api/v1/admin/ops/dashboard`, and remote kill-switch enforcement on `/api/v1/runs/{run_id}/narrative-draft` and `/api/v1/tts/synthesize` in `backend/audioverse/main.py`; added integration/negative tests in `backend/tests/test_telemetry_costs.py`.
+  - Updated `OPS-01`–`OPS-05`, `OPS-07`, `OPS-08`, `BIL-07`, `BIL-08`, and `LIB-07` from `PLANNED` to `DEMO` in `docs/product/requirements.psv` and regenerated `docs/product/FUNCTIONAL_SPEC.md`. Updated `docs/engineering/API.md`, `docs/operations/TEST_STRATEGY.md`, `docs/tasks/T010_TELEMETRY_COSTS.md`, `docs/agent/PROJECT_STATE.md`, `docs/agent/CURRENT_TASK.md`, `docs/agent/BACKLOG.md`, `CHANGELOG.md`, and `SHA256SUMS.txt`.
+- **Decisions / ADR reference:** Implements ADR-008 (no rollout without atomic cost ledger & budget guardrails) and `OBSERVABILITY.md` privacy/opt-out/alert specifications. Stopped strictly at the R2/R3 boundary because `T011`–`T014` are `BLOCKED` pending owner decisions (`D001`–`D008`) and legal/payment signoff.
+- **Tests RUN:**
+  - `.\.venv\Scripts\python.exe -m pytest -p no:cacheprovider --basetemp=".venv\pytest_tmp"` => **46 passed, 1 warning**.
+  - `.\.venv\Scripts\python.exe scripts/cost_model.py` => exit 0.
+  - `.\.venv\Scripts\python.exe scripts/check_repo.py` => `Integrity PASS: 11 scenes, 182 requirements, assets and agent docs`.
+  - `.\.venv\Scripts\python.exe -m compileall -q backend scripts` & `.\.venv\Scripts\python.exe -m ruff check backend scripts` => exit 0 / `All checks passed!`.
+  - `node --check web/app.js` => exit 0.
+  - `D:\flutter\bin\flutter.bat analyze` & `D:\flutter\bin\flutter.bat test -r expanded` (in `mobile/`) => `No issues found!`, **7 passed**.
+- **Tests NOT RUN and why:** Native iOS build/Simulator (requires macOS/Xcode); live paid cloud AI/TTS and live store billing (explicitly disabled/blocked).
+- **Task state and next exact action:** `T010` DONE on `main` (entire R0/R1/R2 engineering scope `T000`–`T010` DONE). Next roadmap task `T011` is `BLOCKED` awaiting owner decisions `D001`–`D008` and legal/payment review.

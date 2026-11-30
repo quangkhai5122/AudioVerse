@@ -68,7 +68,7 @@ Priority P0 means critical to core architecture, not release-ready. P1 commercia
 | `LIB-04` | P1 | PLANNED | History synced across devices | Server resolves simultaneous playback conflicts |
 | `LIB-05` | P1 | PLANNED | Liked and disliked works private by default | Private preferences inaccessible to other users |
 | `LIB-06` | P2 | PLANNED | Recommendation explanation | User can inspect why a work was recommended |
-| `LIB-07` | P2 | PLANNED | Library categories and reading goals | Private analytics respect opt-out |
+| `LIB-07` | P2 | DEMO | Library categories and reading goals | Private analytics respect opt-out |
 
 ## Player
 
@@ -208,8 +208,8 @@ Priority P0 means critical to core architecture, not release-ready. P1 commercia
 | `BIL-04` | P1 | PLANNED | Restore purchases across devices | Store receipts reconcile idempotently |
 | `BIL-05` | P1 | PLANNED | Free preview content policy | Preview length and quota clear to users |
 | `BIL-06` | P1 | PLANNED | Separate passive and interactive limits | Compute quota measurable before generation |
-| `BIL-07` | P1 | PLANNED | Atomic spend ledger for AI jobs | Duplicate requests cannot debit twice |
-| `BIL-08` | P1 | PLANNED | Cost guardrail and per-user ceiling | Provider stop cannot exceed configured monthly budget |
+| `BIL-07` | P1 | DEMO | Atomic spend ledger for AI jobs | Duplicate requests cannot debit twice |
+| `BIL-08` | P1 | DEMO | Cost guardrail and per-user ceiling | Provider stop cannot exceed configured monthly budget |
 | `BIL-09` | P1 | PLANNED | Refund and entitlement revocation handling | Reversed transaction reflected in server rights |
 | `BIL-10` | P1 | PLANNED | Transparent renew and cancel terms | No hidden renewal or misleading coin balance |
 | `BIL-11` | P2 | PLANNED | Story/season purchase and bundle offers | User sees exact unlocked content and duration |
@@ -220,14 +220,14 @@ Priority P0 means critical to core architecture, not release-ready. P1 commercia
 
 | ID | Priority | Status | Behavior | Acceptance criterion |
 |---|---|---|---|---|
-| `OPS-01` | P1 | PLANNED | App crash and playback diagnostics | Crash-free session rate measured by platform and release |
-| `OPS-02` | P1 | PLANNED | Narrative contradiction and validation rate | Failed samples linked to prompt and run version |
-| `OPS-03` | P1 | PLANNED | Provider time and response error dashboard | p50 p95 AI and audio generation durations tracked |
-| `OPS-04` | P1 | PLANNED | AI cost ledger per provider and user segment | Costs calculated from captured actual billable units |
-| `OPS-05` | P1 | PLANNED | Content performance funnel | Chapter-to-chapter continuation measured by cohort |
+| `OPS-01` | P1 | DEMO | App crash and playback diagnostics | Crash-free session rate measured by platform and release |
+| `OPS-02` | P1 | DEMO | Narrative contradiction and validation rate | Failed samples linked to prompt and run version |
+| `OPS-03` | P1 | DEMO | Provider time and response error dashboard | p50 p95 AI and audio generation durations tracked |
+| `OPS-04` | P1 | DEMO | AI cost ledger per provider and user segment | Costs calculated from captured actual billable units |
+| `OPS-05` | P1 | DEMO | Content performance funnel | Chapter-to-chapter continuation measured by cohort |
 | `OPS-06` | P1 | PLANNED | D1 D7 D30 and paying retention analysis | Metrics defined by registered cohort denominator |
-| `OPS-07` | P1 | PLANNED | App feature kill switch | Can disable remote generation without app release |
-| `OPS-08` | P1 | PLANNED | Incident alerts and pager path | On-call runbook identifies severity and response |
+| `OPS-07` | P1 | DEMO | App feature kill switch | Can disable remote generation without app release |
+| `OPS-08` | P1 | DEMO | Incident alerts and pager path | On-call runbook identifies severity and response |
 | `OPS-09` | P1 | PLANNED | Backup and restore drill | Recovery meets explicit RPO RTO test |
 | `OPS-10` | P1 | PLANNED | User feedback support queue | User can report audio broken or content violation |
 | `OPS-11` | P1 | PLANNED | Staged rollout and rollback | Failed release rolls back without data loss |

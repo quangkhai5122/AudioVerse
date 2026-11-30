@@ -1,12 +1,17 @@
 # PROJECT_STATE — Canonical project memory
 
-**Updated:** 2026-12-01 | **Stage:** R2 in progress (`T000`–`T009` DONE; `T010` Telemetry, cost ledger & circuit breaker next) | **Task completed:** T009 Story state versioning, branching editor & migrations
+**Updated:** 2026-12-01 | **Stage:** R0, R1, and R2 complete (`T000`–`T010` DONE); R3/R4 (`T011`–`T014`) **BLOCKED** pending owner decisions & external legal/payment gates | **Task completed:** T010 Analytics, cost ledger, provider circuit breaker
 
-Evidence: [ONBOARDING_AUDIT_20261117.md](ONBOARDING_AUDIT_20261117.md), [T001_FLUTTER_BOOTSTRAP.md](../tasks/T001_FLUTTER_BOOTSTRAP.md), [T002_RIGHTS_PROVENANCE.md](../tasks/T002_RIGHTS_PROVENANCE.md), [T003_AUTH_POSTGRES.md](../tasks/T003_AUTH_POSTGRES.md), [T004_SECURE_MEDIA.md](../tasks/T004_SECURE_MEDIA.md), [T005_PLAYER_LIFECYCLE.md](../tasks/T005_PLAYER_LIFECYCLE.md), [T006_NARRATIVE_ADAPTERS.md](../tasks/T006_NARRATIVE_ADAPTERS.md), [T007_TTS_ADAPTERS.md](../tasks/T007_TTS_ADAPTERS.md), [T008_CREATOR_CMS.md](../tasks/T008_CREATOR_CMS.md), [T009_CONTENT_VERSIONING.md](../tasks/T009_CONTENT_VERSIONING.md), and [SESSION_LOG.md](SESSION_LOG.md).
+Evidence: [ONBOARDING_AUDIT_20261117.md](ONBOARDING_AUDIT_20261117.md), [T001_FLUTTER_BOOTSTRAP.md](../tasks/T001_FLUTTER_BOOTSTRAP.md), [T002_RIGHTS_PROVENANCE.md](../tasks/T002_RIGHTS_PROVENANCE.md), [T003_AUTH_POSTGRES.md](../tasks/T003_AUTH_POSTGRES.md), [T004_SECURE_MEDIA.md](../tasks/T004_SECURE_MEDIA.md), [T005_PLAYER_LIFECYCLE.md](../tasks/T005_PLAYER_LIFECYCLE.md), [T006_NARRATIVE_ADAPTERS.md](../tasks/T006_NARRATIVE_ADAPTERS.md), [T007_TTS_ADAPTERS.md](../tasks/T007_TTS_ADAPTERS.md), [T008_CREATOR_CMS.md](../tasks/T008_CREATOR_CMS.md), [T009_CONTENT_VERSIONING.md](../tasks/T009_CONTENT_VERSIONING.md), [T010_TELEMETRY_COSTS.md](../tasks/T010_TELEMETRY_COSTS.md), and [SESSION_LOG.md](SESSION_LOG.md).
 
 ## DONE — verified locally, not production acceptance
-- FastAPI catalog/work/rights/auth/me/admin/playback/downloads/media/run/choice/progress/history/restore/passive-next/fork/migrate-edition/narrative-draft/tts/studio API and loopback HTTP/static delivery.
+- FastAPI catalog/work/rights/auth/me/admin/playback/downloads/media/run/choice/progress/history/restore/passive-next/fork/migrate-edition/narrative-draft/tts/studio/telemetry/ops API and loopback HTTP/static delivery.
 - Original demo graph: 11 scenes, all authored branches reachable, exactly 3 reachable endings.
+- **T010 Privacy-Aware Telemetry, Atomic AI Cost Ledger, Circuit Breakers & Kill Switches (`backend/audioverse/telemetry.py`, `backend/audioverse/migrations.py`, `backend/audioverse/main.py`):**
+  - Migration `009_telemetry_cost_ledger_and_kill_switches` (`user_privacy_preferences`, `telemetry_events`, append-only `ai_cost_ledger` with DB immutability triggers, `feature_kill_switches`, `provider_circuit_state`, `alert_incidents`).
+  - Privacy-aware event taxonomy with explicit opt-out (`PUT /api/v1/me/privacy/analytics`), SHA-256 actor hashing, and automatic stripping of prohibited raw text/PII fields (`OPS-01`, `OPS-05`, `LIB-07`).
+  - Atomic idempotent AI cost ledger (`POST /api/v1/ops/cost-ledger/debit`) computing USD/VND from actual billable units with per-user and global budget guardrails (`BIL-07`, `BIL-08`, `OPS-04`).
+  - Staff-RBAC remote feature kill switch (`POST /api/v1/admin/kill-switches/{key}`, halting narrative AI, TTS, and cost debits immediately without app release, `OPS-07`), provider circuit breaker (`POST /api/v1/admin/circuit-breakers/{provider}/reset`, `OPS-03`), and operational dashboard with overspend/error-rate alerts (`GET /api/v1/admin/ops/dashboard`, `OPS-02`, `OPS-08`).
 - **T009 Story State Versioning, Branching Editor Validator & Run Forks (`backend/audioverse/versioning.py`, `backend/audioverse/engine.py`, `backend/audioverse/migrations.py`, `backend/audioverse/main.py`):**
   - Migration `008_edition_schema_versions_and_run_forks` (`graph_schema_version`, `edition_mode`, `ai_derivative_allowed` on `editions`; `parent_run_id`, `forked_from_version` on `runs`; `event_schema_version` on `events`; `run_edition_migrations` table).
   - Deep state-space graph validator (`validate_branching_graph`, `POST /api/v1/studio/validate-graph`) rejecting dangling targets, unreachable scenes, terminal-less cycles/deadlocks, and unsatisfiable preconditions, while reporting meaningful consequence edges (`INT-11`) and passive default routes.
@@ -38,20 +43,19 @@ Evidence: [ONBOARDING_AUDIT_20261117.md](ONBOARDING_AUDIT_20261117.md), [T001_FL
 - **T001 Flutter Bootstrap & Android Emulator E2E Validation:**
   - Flutter `3.50.0` (Dart `3.14.0`) at `D:\flutter` and Android SDK (`platforms;android-35/36`, `build-tools;35.0.0/36.0.0`, `ndk;28.2.13676358`, `cmake;3.22.1`, `emulator` `37.2.13.0`, `platform-tools` `37.0.1`) at `D:\Android\Sdk`.
   - `flutter analyze` (**0 issues**), `flutter test` (**7/7 widget tests passed**), `flutter build apk --debug`, and live headless Android 15 (API 35) emulator E2E verification all passed.
-- Windows Python 3.13.9 isolated `.venv`: **45 backend tests passed, 1 Starlette/httpx deprecation warning**. Repository check: **11 scenes, 182 requirements**. Compilation, full configured Ruff, JavaScript syntax, and pip dependency consistency pass.
+- Windows Python 3.13.9 isolated `.venv`: **46 backend tests passed, 1 Starlette/httpx deprecation warning** + **7 Flutter widget tests passed, 0 analyze issues**. Repository check: **11 scenes, 182 requirements**. Compilation, full configured Ruff, JavaScript syntax, and pip dependency consistency pass.
 
 ## PARTIAL — code or limited checks, acceptance incomplete
 - Browser experience: HTML/JS/CSS and HTTP path verified (`/`, `/studio`), `A08` error-preservation and `409` refresh fixed in `web/app.js`, plus live browser verification of `http://127.0.0.1:8765/` and Flutter Web preview `http://127.0.0.1:8766/`.
 - Mobile iOS & physical device background media: `mobile/ios` wrapper generated, but iOS build/Simulator execution requires macOS/Xcode (unrun on Windows). Physical lockscreen/Bluetooth headset controls on real devices remain part of device release QA (`PLY-03`, `PLY-17`).
 
-## PLANNED — not implemented
-- Analytics event taxonomy, AI cost ledger, atomic quota caps, provider circuit breaker & kill switch (`T010` next — final unblocked R2 task).
-- Payments, store receipts/entitlements, royalty settlement, external legal/compliance reviews and commercial operations (`T011`–`T014` BLOCKED).
+## PLANNED / DEFERRED — not implemented
+- Research & marketplace tracks (`T015` Licensed voice fine-tuning experimental program, `T016` Creator marketplace / self-publishing / moderation) remain `DEFERRED` to R5.
 
 ## BLOCKED
 - iOS native compilation/Simulator validation: requires macOS + Xcode hardware environment.
-- Public/commercial launch (`T011`–`T014`): expert Vietnam classification/privacy review, documented per-asset rights/voice approval, security/auth/media foundation, mobile QA and store/payment gates remain unmet.
+- **R3/R4 Commercial & Launch Gates (`T011`–`T014`):** All unblocked R0–R2 engineering tasks (`T000`–`T010`) are DONE. Proceeding into `T011` (In-app purchase, entitlement & creator royalties), `T012` (Security, privacy, app store & VN game/service review), `T013` (Curated beta), and `T014` (Commercial launch) is **BLOCKED** pending explicit owner decisions (`D001`–`D008` in `OWNER_DECISIONS.md`) and external legal, payment, and content-rights approvals.
 
 ## Git / next task
-- Active branch: `main` (tracking `origin/main`), containing all verified `T000`–`T009` work.
-- Next: **T010 — Analytics, cost ledger, provider circuit breaker** (`READY`).
+- Active branch: `main` (tracking `origin/main`), containing all verified `T000`–`T010` work.
+- Next: **Owner Gate Review for T011 (`BLOCKED`)** — resolve open decisions `D001`–`D008` (VN online-game classification, pricing/IAP model, content partners, legal entity) or explicitly approve an isolated local non-billing/R2 polish scope before opening R3.

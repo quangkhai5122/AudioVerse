@@ -1,5 +1,10 @@
 # Changelog
 
+## T010 privacy-aware telemetry, atomic AI cost ledger, circuit breakers & kill switches — 2026-12-01
+- Added Migration `009_telemetry_cost_ledger_and_kill_switches` (`user_privacy_preferences`, `telemetry_events`, append-only `ai_cost_ledger` with DB immutability triggers, `feature_kill_switches`, `provider_circuit_state`, `alert_incidents`).
+- Implemented privacy-aware event taxonomy with explicit opt-out and raw-text/PII redaction, atomic idempotent AI cost ledger with per-user/global spend ceilings, provider circuit breakers, remote feature kill switch halting generation routes without app release, and operational alerts/dashboard in `backend/audioverse/telemetry.py` (`OPS-01`–`OPS-05`, `OPS-07`, `OPS-08`, `BIL-07`, `BIL-08`, `LIB-07`).
+- Completed all unblocked R2 engineering tasks (`T006`–`T010`); expanded test suite to 46 passing backend tests + 7 passing Flutter widget tests.
+
 ## T009 story state versioning, branching graph validator & run forks — 2026-12-01
 - Added Migration `008_edition_schema_versions_and_run_forks` (`graph_schema_version`, `edition_mode`, `ai_derivative_allowed` on `editions`; `parent_run_id`, `forked_from_version` on `runs`; `event_schema_version` on `events`; `run_edition_migrations`).
 - Implemented state-space `validate_branching_graph` (rejecting dangling targets, unreachable nodes, terminal-less cycles/deadlocks, and unsatisfiable choices), fixed vs interactive edition metadata, hands-free passive authored default progression (`POST /api/v1/runs/{run_id}/passive-next`), non-destructive run rewind/what-if forks (`POST /api/v1/runs/{run_id}/fork`), and explicit compatible run edition migration (`POST /api/v1/runs/{run_id}/migrate-edition`) in `backend/audioverse/versioning.py` (`CAT-03`, `INT-09`, `INT-11`, `INT-13`, `INT-17`).

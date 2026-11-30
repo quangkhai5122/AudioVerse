@@ -1,25 +1,22 @@
 # CURRENT_TASK — one next engineering packet
 
-**Next:** T010 — Analytics, cost ledger, provider circuit breaker
-**Implementation:** READY, not started
-**Previous:** T009 — Story state versioning, branching editor & migrations DONE on `main`
-**Authorization:** ordinary local development/commit/push on `main` is pre-authorized; deployment/store/content publication/paid inference is not.
+**Next:** T011 — In-app purchase, entitlement and creator royalties (**BLOCKED — owner & legal review required**)
+**Implementation:** BLOCKED — do not start live payments, store integration, or commercial billing without explicit owner signoff on `D001`, `D004`, `D008` and legal review (`docs/operations/LEGAL_RIGHTS_RELEASE_GATES.md`).
+**Previous:** R2 complete (`T006`–`T010` all DONE on `main`; latest: `T010` Analytics, cost ledger, provider circuit breaker)
+**Authorization:** ordinary local development/commit/push on `main` is pre-authorized; deployment, payments/billing, store publication, paid external APIs, and legal terms are NOT.
 
-## Exact next commands (PowerShell, repository root)
+## Exact next verification commands (PowerShell, repository root)
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -p no:cacheprovider --basetemp=".venv\pytest_tmp"; Remove-Item -Recurse -Force ".venv\pytest_tmp" -ErrorAction SilentlyContinue
-.\.venv\Scripts\python.exe scripts/cost_model.py
+.\.venv\Scripts\python.exe scripts/check_repo.py
+Push-Location mobile; D:\flutter\bin\flutter.bat analyze; D:\flutter\bin\flutter.bat test; Pop-Location
 ```
 
-Read `AGENTS.md`, `docs/agent/PROJECT_STATE.md`, `docs/agent/BACKLOG.md`, latest `docs/agent/SESSION_LOG.md`, `docs/tasks/T010_TELEMETRY_COSTS.md`, and `docs/engineering/OBSERVABILITY.md` before editing.
+Read `AGENTS.md`, `docs/agent/PROJECT_STATE.md`, `docs/agent/OWNER_DECISIONS.md`, `docs/agent/BACKLOG.md`, `docs/operations/LEGAL_RIGHTS_RELEASE_GATES.md`, and `docs/tasks/T011_BILLING.md` before taking any R3 action.
 
-## Objective & Scope for T010
-- Implement privacy-aware event taxonomy with explicit opt-out & PII/story-text redaction (`OPS-01`, `OPS-05`, `LIB-07`, `OBSERVABILITY.md`), atomic AI token/character cost ledger with idempotent debits and per-user/global spend caps (`OPS-04`, `BIL-07`, `BIL-08`), provider latency/error dashboard & contradiction-rate telemetry (`OPS-02`, `OPS-03`), provider circuit breaker & remote generation kill switch (`OPS-07`), and overspend / error-rate alert detection (`OPS-08`).
-
-## Acceptance criteria
-- [ ] Run and actor AI costs are calculated from captured billable units (tokens + TTS characters) with atomic idempotent ledger debits (`BIL-07`, `OPS-04`).
-- [ ] Per-user and global cost ceilings deny excess jobs atomically (`BIL-08`), and remote generation kill switch (`OPS-07`) / circuit breaker immediately halt failing providers.
-- [ ] Analytics opt-out (`analytics_opt_out=True`) suppresses telemetry recording cleanly, and raw story text/PII is never stored in telemetry events.
-- [ ] Relevant `OPS-*` and `BIL-07`/`BIL-08` requirement statuses updated in `docs/product/requirements.psv` and regenerated in `docs/product/FUNCTIONAL_SPEC.md`.
-- [ ] Backend tests, repository check, Ruff, and Flutter `analyze`/`test` remain green; commit and push directly to `origin/main`.
+## Required Owner / Expert Decisions to Unblock R3 (`T011`–`T013`)
+- **D001 (Legal — Vietnam):** Specialist review of interactive audio fiction classification under Vietnamese online-game/service regulations.
+- **D002 & D003 (Rights & Policy):** Signed partner/creator contracts and target age classification policy.
+- **D004 & D008 (Billing & Entity):** Confirmed publishing entity, tax/royalty structure, and Google Play / Apple IAP subscription/entitlement model (`docs/engineering/PAYMENTS.md`).
+- **Optional Safe Local Engineering Scope (if owner approves before legal signoff):** Offline sandboxed billing-adapter & receipt-verification scaffolding (mocked store verifier, zero live billing) OR deeper Flutter mobile UI integration for T006–T010 APIs (e.g., passive mode toggle, what-if fork UI, privacy opt-out toggle) + live Android Emulator regression run.

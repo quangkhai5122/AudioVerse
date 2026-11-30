@@ -52,6 +52,12 @@ Base `/api/v1`; JSON UTF-8; IDs opaque. Mutations require idempotency keys and o
 | GET | `/api/v1/studio/works/{work_id}/dashboard` | owner/staff `Bearer` | 200 stats; 403 cross-creator | Authorized creator performance stats (`CMS-10`) |
 | GET | `/api/v1/studio/works/{work_id}/audit` | staff `Bearer` | 200 immutable publish audit; 403 | Append-only DB-protected CMS publish audit (`CMS-12`) |
 | POST | `/api/v1/reports` | `{work_id,edition_id,category,reason}` | 201 report ticket | Listener content safety & broken-audio reporting (`SEC-15`) |
+| PUT | `/api/v1/me/privacy/analytics` | `{analytics_opt_out}` | 200 preference | Stores user analytics opt-out preference (`LIB-07`) |
+| POST | `/api/v1/telemetry/events` | `{event_type,platform,app_version,work_id,edition_id,scene_id,network_class,properties}` | 201 recorded or suppressed; 422 | Honors opt-out, anonymizes actor hash, strips prohibited raw text/PII (`OPS-01`, `OPS-05`) |
+| POST | `/api/v1/ops/cost-ledger/debit` | `{idempotency_key,provider,model_version,operation,input_tokens,output_tokens,tts_characters,gpu_seconds,latency_ms,status,user_segment,run_id,actor_cap_usd,global_cap_usd}` | 201 immutable ledger debit; 429 cap; 503 kill/circuit | Atomic idempotent AI cost ledger with budget guardrails (`BIL-07`, `BIL-08`, `OPS-04`) |
+| POST | `/api/v1/admin/kill-switches/{switch_key}` | `{enabled,reason}` + staff `Bearer` | 200 toggle; 403 | Immediately halts remote generation without app release (`OPS-07`) |
+| POST | `/api/v1/admin/circuit-breakers/{provider}/reset` | staff `Bearer` | 200 closed; 403 | Resets opened provider circuit breaker (`OPS-03`) |
+| GET | `/api/v1/admin/ops/dashboard` | staff `Bearer` + query thresholds | 200 dashboard + alerts; 403 | Crash-free rate, contradiction rate, p50/p95 latencies, cost summary, funnel & alerts (`OPS-01`–`OPS-08`) |
 | GET | `/studio` | none | 200 HTML | Localhost Content Studio workflow overview |
 | POST | `/api/v1/runs/{run_id}/progress` | `{position_ms,playback_speed}` | 200 `{run_id,position_ms,playback_speed,updated_at}`; 401/404/422 | Writes back listening position & speed (`PLY-05`, `PLY-08`) |
 | POST | `/api/v1/me/library/{work_id}` | `{"followed":true}` | 200 `{work_id,followed,updated_at}`; 401/404 | Idempotent library follow/unfollow toggle (`LIB-01`) |

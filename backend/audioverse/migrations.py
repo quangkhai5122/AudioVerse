@@ -438,6 +438,93 @@ MIGRATIONS: tuple[Migration, ...] = (
         );
         """,
     ),
+    Migration(
+        version=9,
+        name="009_telemetry_cost_ledger_and_kill_switches",
+        up_sql="""
+        CREATE TABLE IF NOT EXISTS user_privacy_preferences (
+            actor_id TEXT PRIMARY KEY,
+            analytics_opt_out INTEGER NOT NULL DEFAULT 0,
+            updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE IF NOT EXISTS telemetry_events (
+            id TEXT PRIMARY KEY,
+            event_type TEXT NOT NULL,
+            actor_hash TEXT NOT NULL,
+            platform TEXT NOT NULL,
+            app_version TEXT NOT NULL,
+            work_id TEXT,
+            edition_id TEXT,
+            scene_id TEXT,
+            network_class TEXT,
+            properties_json TEXT NOT NULL DEFAULT '{}',
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE IF NOT EXISTS ai_cost_ledger (
+            id TEXT PRIMARY KEY,
+            idempotency_key TEXT UNIQUE NOT NULL,
+            actor_id TEXT NOT NULL,
+            user_segment TEXT NOT NULL DEFAULT 'free',
+            run_id TEXT,
+            provider TEXT NOT NULL,
+            model_version TEXT NOT NULL,
+            pricing_version TEXT NOT NULL,
+            operation TEXT NOT NULL,
+            input_tokens INTEGER NOT NULL DEFAULT 0,
+            output_tokens INTEGER NOT NULL DEFAULT 0,
+            tts_characters INTEGER NOT NULL DEFAULT 0,
+            gpu_seconds REAL NOT NULL DEFAULT 0.0,
+            latency_ms INTEGER NOT NULL DEFAULT 0,
+            status TEXT NOT NULL DEFAULT 'completed',
+            estimated_usd REAL NOT NULL,
+            estimated_vnd REAL NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TRIGGER IF NOT EXISTS trg_ai_cost_ledger_no_update
+        BEFORE UPDATE ON ai_cost_ledger
+        BEGIN
+            SELECT RAISE(ABORT, 'ai_cost_ledger table is append-only and immutable');
+        END;
+
+        CREATE TRIGGER IF NOT EXISTS trg_ai_cost_ledger_no_delete
+        BEFORE DELETE ON ai_cost_ledger
+        BEGIN
+            SELECT RAISE(ABORT, 'ai_cost_ledger table is append-only and immutable');
+        END;
+
+        CREATE TABLE IF NOT EXISTS feature_kill_switches (
+            key TEXT PRIMARY KEY,
+            enabled INTEGER NOT NULL DEFAULT 0,
+            reason TEXT NOT NULL DEFAULT '',
+            updated_by TEXT NOT NULL,
+            updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE IF NOT EXISTS provider_circuit_state (
+            provider TEXT PRIMARY KEY,
+            consecutive_failures INTEGER NOT NULL DEFAULT 0,
+            state TEXT NOT NULL DEFAULT 'closed',
+            opened_at TEXT,
+            cooldown_seconds INTEGER NOT NULL DEFAULT 60,
+            last_error TEXT NOT NULL DEFAULT '',
+            updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE IF NOT EXISTS alert_incidents (
+            id TEXT PRIMARY KEY,
+            severity TEXT NOT NULL,
+            alert_code TEXT NOT NULL,
+            summary TEXT NOT NULL,
+            runbook_ref TEXT NOT NULL,
+            metric_value REAL NOT NULL,
+            threshold_value REAL NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+        """,
+    ),
 )
 
 

@@ -90,6 +90,16 @@ from audioverse.storage import (
     set_library_follow,
     update_playback_progress,
 )
+from audioverse.telemetry import (
+    TelemetryGuardrailError,
+    compute_ops_dashboard,
+    debit_ai_cost_ledger,
+    is_kill_switch_active,
+    record_telemetry_event,
+    reset_provider_circuit,
+    set_analytics_opt_out,
+    set_kill_switch,
+)
 from audioverse.tts import (
     DisabledCloudTTSAdapter,
     FptAiSimulatedAdapter,
@@ -310,6 +320,47 @@ class MigrateEditionBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
     target_edition_id: str = Field(min_length=3, max_length=128)
     scene_mapping: dict[str, str] = Field(default_factory=dict)
+
+
+class AnalyticsPrivacyBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    analytics_opt_out: bool
+
+
+class TelemetryEventBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    event_type: str = Field(min_length=2, max_length=64)
+    platform: Literal["android", "ios", "web", "backend"] = "android"
+    app_version: str = Field(default="0.1.0", min_length=1, max_length=32)
+    work_id: str | None = Field(default=None, max_length=128)
+    edition_id: str | None = Field(default=None, max_length=128)
+    scene_id: str | None = Field(default=None, max_length=128)
+    network_class: Literal["wifi", "4g", "3g", "offline"] | None = None
+    properties: dict = Field(default_factory=dict)
+
+
+class CostDebitBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    idempotency_key: str = Field(min_length=8, max_length=128, pattern=r"^[A-Za-z0-9_-]+$")
+    provider: str = Field(min_length=2, max_length=64)
+    model_version: str = Field(min_length=1, max_length=64)
+    operation: Literal["narrative_llm", "tts_synthesis"]
+    input_tokens: int = Field(default=0, ge=0)
+    output_tokens: int = Field(default=0, ge=0)
+    tts_characters: int = Field(default=0, ge=0)
+    gpu_seconds: float = Field(default=0.0, ge=0.0)
+    latency_ms: int = Field(default=0, ge=0)
+    status: Literal["completed", "failed", "fallback"] = "completed"
+    user_segment: Literal["free", "trial", "premium", "staff"] = "free"
+    run_id: str | None = Field(default=None, max_length=128)
+    actor_cap_usd: float = Field(default=0.50, gt=0.0, le=100.0)
+    global_cap_usd: float = Field(default=50.0, gt=0.0, le=10000.0)
+
+
+class KillSwitchBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    enabled: bool
+    reason: str = Field(default="", max_length=300)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -951,6 +1002,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         x_demo_actor: Annotated[str, Header()] = "demo-local",
     ):
         principal = resolve_principal(authorization, x_demo_actor)
+        if is_kill_switch_active(cfg.db_path, "remote_generation_kill"):
+            raise HTTPException(
+                503,
+                {
+                    "code": "FEATURE_KILL_SWITCH_ACTIVE",
+                    "message": "Narrative generation halted by remote kill switch",
+                },
+            )
         adapter = (
             DisabledExternalLLMAdapter()
             if body.provider == "remote"
@@ -1007,6 +1066,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         x_demo_actor: Annotated[str, Header()] = "demo-local",
     ):
         principal = resolve_principal(authorization, x_demo_actor)
+        if is_kill_switch_active(cfg.db_path, "remote_generation_kill"):
+            raise HTTPException(
+                503,
+                {
+                    "code": "FEATURE_KILL_SWITCH_ACTIVE",
+                    "message": "TTS synthesis halted by remote kill switch",
+                },
+            )
         if body.work_id != story["id"]:
             raise HTTPException(404, "Work not found")
         if body.preferred_provider == "remote":
@@ -1357,6 +1424,124 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             edition_id=body.edition_id,
             category=body.category,
             reason=body.reason,
+        )
+
+    # --- Telemetry, AI Cost Ledger, Circuit Breakers & Kill Switches (T010) ---
+
+    @app.put("/api/v1/me/privacy/analytics")
+    def update_analytics_privacy(
+        body: AnalyticsPrivacyBody,
+        authorization: Annotated[str | None, Header()] = None,
+        x_demo_actor: Annotated[str, Header()] = "demo-local",
+    ):
+        principal = resolve_principal(authorization, x_demo_actor)
+        return set_analytics_opt_out(cfg.db_path, principal.actor_id, body.analytics_opt_out)
+
+    @app.post("/api/v1/telemetry/events", status_code=201)
+    def ingest_telemetry_event(
+        body: TelemetryEventBody,
+        authorization: Annotated[str | None, Header()] = None,
+        x_demo_actor: Annotated[str, Header()] = "demo-local",
+    ):
+        principal = resolve_principal(authorization, x_demo_actor)
+        try:
+            return record_telemetry_event(
+                cfg.db_path,
+                actor_id=principal.actor_id,
+                event_type=body.event_type,
+                platform=body.platform,
+                app_version=body.app_version,
+                work_id=body.work_id,
+                edition_id=body.edition_id,
+                scene_id=body.scene_id,
+                network_class=body.network_class,
+                properties=body.properties,
+            )
+        except TelemetryGuardrailError as exc:
+            raise HTTPException(
+                exc.status_code, {"code": exc.code, "message": exc.message}
+            ) from None
+
+    @app.post("/api/v1/ops/cost-ledger/debit", status_code=201)
+    def ops_debit_cost(
+        body: CostDebitBody,
+        authorization: Annotated[str | None, Header()] = None,
+        x_demo_actor: Annotated[str, Header()] = "demo-local",
+    ):
+        principal = resolve_principal(authorization, x_demo_actor)
+        try:
+            return debit_ai_cost_ledger(
+                cfg.db_path,
+                idempotency_key=body.idempotency_key,
+                actor_id=principal.actor_id,
+                provider=body.provider,
+                model_version=body.model_version,
+                operation=body.operation,
+                input_tokens=body.input_tokens,
+                output_tokens=body.output_tokens,
+                tts_characters=body.tts_characters,
+                gpu_seconds=body.gpu_seconds,
+                latency_ms=body.latency_ms,
+                status=body.status,
+                user_segment=body.user_segment,
+                run_id=body.run_id,
+                actor_cap_usd=body.actor_cap_usd,
+                global_cap_usd=body.global_cap_usd,
+            )
+        except TelemetryGuardrailError as exc:
+            raise HTTPException(
+                exc.status_code, {"code": exc.code, "message": exc.message}
+            ) from None
+
+    @app.post("/api/v1/admin/kill-switches/{switch_key}")
+    def admin_toggle_kill_switch(
+        switch_key: str,
+        body: KillSwitchBody,
+        authorization: Annotated[str | None, Header()] = None,
+    ):
+        principal = resolve_principal(authorization, require_token=True)
+        try:
+            return set_kill_switch(
+                cfg.db_path,
+                staff=principal,
+                key=switch_key,
+                enabled=body.enabled,
+                reason=body.reason,
+            )
+        except ForbiddenError as exc:
+            raise HTTPException(403, {"code": exc.code, "message": exc.message}) from None
+
+    @app.post("/api/v1/admin/circuit-breakers/{provider}/reset")
+    def admin_reset_circuit_breaker(
+        provider: str,
+        authorization: Annotated[str | None, Header()] = None,
+    ):
+        principal = resolve_principal(authorization, require_token=True)
+        try:
+            return reset_provider_circuit(cfg.db_path, staff=principal, provider=provider)
+        except ForbiddenError as exc:
+            raise HTTPException(403, {"code": exc.code, "message": exc.message}) from None
+
+    @app.get("/api/v1/admin/ops/dashboard")
+    def admin_ops_dashboard(
+        baseline_hourly_usd: float = Query(default=0.01, gt=0.0),
+        error_rate_threshold: float = Query(default=0.05, ge=0.0, le=1.0),
+        authorization: Annotated[str | None, Header()] = None,
+    ):
+        principal = resolve_principal(authorization, require_token=True)
+        try:
+            require_role(
+                cfg.db_path,
+                principal,
+                STAFF_REVIEWER_ROLES,
+                action="OPS_READ_DASHBOARD",
+            )
+        except ForbiddenError as exc:
+            raise HTTPException(403, {"code": exc.code, "message": exc.message}) from None
+        return compute_ops_dashboard(
+            cfg.db_path,
+            baseline_hourly_usd=baseline_hourly_usd,
+            error_rate_threshold=error_rate_threshold,
         )
 
     @app.get("/studio", include_in_schema=False)
