@@ -45,6 +45,15 @@ from audioverse.media import (
     sync_media_registry,
     validate_offline_lease,
 )
+from audioverse.narrative_ai import (
+    DeterministicMockAdapter,
+    DisabledExternalLLMAdapter,
+    GenerationBudget,
+    NarrativeGateway,
+    NarrativeGatewayError,
+    list_run_drafts,
+    outcome_to_dict,
+)
 from audioverse.rights import RightsViolationError, renewal_warning_level
 from audioverse.settings import Settings
 from audioverse.storage import (
@@ -135,6 +144,15 @@ class OfflineLeaseBody(BaseModel):
     max_quota_bytes: int = Field(default=50 * 1024 * 1024, ge=1024, le=500 * 1024 * 1024)
 
 
+class NarrativeDraftBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    idempotency_key: str = Field(min_length=8, max_length=128, pattern=r"^[A-Za-z0-9_-]+$")
+    user_intent: str | None = Field(default=None, max_length=500)
+    provider: Literal["mock", "remote"] = "mock"
+    territory: str = Field(default="VN", min_length=2, max_length=32)
+    allowed_age_rating: Literal["all", "12+", "16+", "18+"] = "16+"
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     cfg = settings or Settings.from_env()
     if cfg.env != "demo":
@@ -198,7 +216,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/healthz")
     def health():
-        return {"status": "ok", "environment": "demo", "ai": "disabled", "billing": "disabled"}
+        return {
+            "status": "ok",
+            "environment": "demo",
+            "ai": "enabled-mock" if cfg.ai_enabled else "disabled",
+            "billing": "disabled",
+        }
 
     # --- Catalog & Rights (Anonymous browse permitted per ACC-01) ---
 
@@ -653,6 +676,63 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(404, "Run not found") from None
         except TamperDetectedError as exc:
             raise HTTPException(409, str(exc)) from None
+
+    # --- Narrative AI Provider Gateway & Non-Canonical Drafts (T006) ---
+
+    @app.post("/api/v1/runs/{run_id}/narrative-draft", status_code=201)
+    def generate_narrative_draft(
+        run_id: str,
+        body: NarrativeDraftBody,
+        authorization: Annotated[str | None, Header()] = None,
+        x_demo_actor: Annotated[str, Header()] = "demo-local",
+    ):
+        principal = resolve_principal(authorization, x_demo_actor)
+        adapter = (
+            DisabledExternalLLMAdapter()
+            if body.provider == "remote"
+            else DeterministicMockAdapter()
+        )
+        gateway = NarrativeGateway(
+            adapters=[adapter],
+            budget=GenerationBudget(
+                max_cost_usd_per_run=cfg.ai_max_cost_usd_per_run,
+                max_retries=cfg.ai_max_retries,
+            ),
+        )
+        try:
+            outcome = gateway.generate_draft(
+                cfg.db_path,
+                manifest=manifest,
+                story=story,
+                actor_id=principal.actor_id,
+                run_id=run_id,
+                idempotency_key=body.idempotency_key,
+                ai_enabled=cfg.ai_enabled,
+                user_intent=body.user_intent,
+                territory=body.territory,
+                allowed_age_rating=body.allowed_age_rating,
+            )
+        except RightsViolationError as exc:
+            raise HTTPException(403, {"code": exc.code, "message": exc.reason}) from None
+        except NarrativeGatewayError as exc:
+            raise HTTPException(
+                exc.status_code, {"code": exc.code, "message": exc.message}
+            ) from None
+        return outcome_to_dict(outcome)
+
+    @app.get("/api/v1/runs/{run_id}/narrative-drafts")
+    def run_narrative_drafts(
+        run_id: str,
+        authorization: Annotated[str | None, Header()] = None,
+        x_demo_actor: Annotated[str, Header()] = "demo-local",
+    ):
+        principal = resolve_principal(authorization, x_demo_actor)
+        try:
+            return list_run_drafts(cfg.db_path, principal.actor_id, run_id)
+        except NarrativeGatewayError as exc:
+            raise HTTPException(
+                exc.status_code, {"code": exc.code, "message": exc.message}
+            ) from None
 
     @app.get("/api/v1/audio/{scene_id}.mp3")
     def stream_demo(scene_id: str):

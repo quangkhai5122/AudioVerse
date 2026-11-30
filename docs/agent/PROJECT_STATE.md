@@ -1,12 +1,17 @@
 # PROJECT_STATE — Canonical project memory
 
-**Updated:** 2026-11-18 | **Stage:** R1 complete (`T000`–`T005` DONE); R2 next (`T006` Narrative AI provider adapters & schema verifier) | **Task completed:** T005 Player lifecycle, offline/resume/background plan
+**Updated:** 2026-12-01 | **Stage:** R2 in progress (`T000`–`T006` DONE; `T007` TTS API adapters next) | **Task completed:** T006 Narrative AI provider adapters & schema verifier
 
-Evidence: [ONBOARDING_AUDIT_20261117.md](ONBOARDING_AUDIT_20261117.md), [T001_FLUTTER_BOOTSTRAP.md](../tasks/T001_FLUTTER_BOOTSTRAP.md), [T002_RIGHTS_PROVENANCE.md](../tasks/T002_RIGHTS_PROVENANCE.md), [T003_AUTH_POSTGRES.md](../tasks/T003_AUTH_POSTGRES.md), [T004_SECURE_MEDIA.md](../tasks/T004_SECURE_MEDIA.md), [T005_PLAYER_LIFECYCLE.md](../tasks/T005_PLAYER_LIFECYCLE.md), and [SESSION_LOG.md](SESSION_LOG.md).
+Evidence: [ONBOARDING_AUDIT_20261117.md](ONBOARDING_AUDIT_20261117.md), [T001_FLUTTER_BOOTSTRAP.md](../tasks/T001_FLUTTER_BOOTSTRAP.md), [T002_RIGHTS_PROVENANCE.md](../tasks/T002_RIGHTS_PROVENANCE.md), [T003_AUTH_POSTGRES.md](../tasks/T003_AUTH_POSTGRES.md), [T004_SECURE_MEDIA.md](../tasks/T004_SECURE_MEDIA.md), [T005_PLAYER_LIFECYCLE.md](../tasks/T005_PLAYER_LIFECYCLE.md), [T006_NARRATIVE_ADAPTERS.md](../tasks/T006_NARRATIVE_ADAPTERS.md), and [SESSION_LOG.md](SESSION_LOG.md).
 
 ## DONE — verified locally, not production acceptance
-- FastAPI catalog/work/rights/auth/me/admin/playback/downloads/media/run/choice/progress/history/restore API and loopback HTTP/static delivery.
+- FastAPI catalog/work/rights/auth/me/admin/playback/downloads/media/run/choice/progress/history/restore/narrative-draft API and loopback HTTP/static delivery.
 - Original demo graph: 11 scenes, all authored branches reachable, exactly 3 reachable endings.
+- **T006 Narrative AI Provider Adapters, Schema/World Verifier & Safety Gates (`backend/audioverse/narrative_ai.py`, `backend/audioverse/ai.py`, `backend/audioverse/migrations.py`, `backend/audioverse/main.py`):**
+  - Migration `005_narrative_drafts_and_generation_audit` (`narrative_drafts` non-canonical audit table with `(run_id, idempotency_key)` uniqueness).
+  - Swappable `NarrativeLLMAdapter` interface (`DeterministicMockAdapter`, `DisabledExternalLLMAdapter`), strict Pydantic `ScenePlan`/`WriterDraftOutput` schemas, deterministic world-state & Vietnamese style validator (`NAR-02`–`NAR-06`), event-grounded episodic memory retrieval (`NAR-07`), prompt/usage logging & budget caps (`NAR-08`, `NAR-09`), English/Vietnamese prompt-injection defense (`NAR-10`, `SEC-05`), safety moderation & age-tag gate (`NAR-11`), and bounded retry failover with safe authored fallback (`NAR-12`).
+  - External paid inference remains disabled (`ai_enabled=False` default; `remote` provider returns `503 REMOTE_AI_DISABLED`); canonical `runs` and `events` are never mutated by AI drafts.
+  - Offline adversarial evaluation fixture (`backend/tests/fixtures/narrative_eval_cases.json`) and 4 comprehensive test suites in `backend/tests/test_narrative_ai.py`.
 - **T005 Player Lifecycle, Progress Resume, Speed/Sleep/Seek Controls & Offline Leases (`backend/audioverse/migrations.py`, `backend/audioverse/storage.py`, `backend/audioverse/media.py`, `backend/audioverse/main.py`, `web/app.js`, `mobile/lib/*`):**
   - Migration `004_playback_progress_library_and_offline_leases` (`position_ms` & `playback_speed` on `runs`, `user_library` follow table, `offline_leases` table).
   - Playback progress write-back (`POST /api/v1/runs/{run_id}/progress`), continue-listening resume (`GET /api/v1/me/continue-listening`), library follow toggles (`POST /api/v1/me/library/{work_id}`, `GET /api/v1/me/library`), and license-scoped offline lease creation/validation (`POST /api/v1/downloads/leases`, `GET /api/v1/downloads/leases/{lease_id}/validate`) enforcing `offline` rights, entitlement status, storage quota (`OFFLINE_STORAGE_QUOTA_EXCEEDED`), and lease expiry (`OFFLINE_LEASE_EXPIRED`) (`CAT-07`, `CAT-08`, `LIB-01`, `LIB-02`, `PLY-05`–`PLY-08`, `PLY-11`, `PLY-13`, `PLY-14`, `PLY-18`, `INT-12`).
@@ -23,15 +28,15 @@ Evidence: [ONBOARDING_AUDIT_20261117.md](ONBOARDING_AUDIT_20261117.md), [T001_FL
 - **T001 Flutter Bootstrap & Android Emulator E2E Validation:**
   - Flutter `3.50.0` (Dart `3.14.0`) at `D:\flutter` and Android SDK (`platforms;android-35/36`, `build-tools;35.0.0/36.0.0`, `ndk;28.2.13676358`, `cmake;3.22.1`, `emulator` `37.2.13.0`, `platform-tools` `37.0.1`) at `D:\Android\Sdk`.
   - `flutter analyze` (**0 issues**), `flutter test` (**7/7 widget tests passed**), `flutter build apk --debug`, and live headless Android 15 (API 35) emulator E2E verification all passed.
-- Windows Python 3.13.9 isolated `.venv`: **35 backend tests passed, 1 Starlette/httpx deprecation warning**. Repository check: **11 scenes, 182 requirements**. Compilation, full configured Ruff, JavaScript syntax, and pip dependency consistency pass.
+- Windows Python 3.13.9 isolated `.venv`: **39 backend tests passed, 1 Starlette/httpx deprecation warning**. Repository check: **11 scenes, 182 requirements**. Compilation, full configured Ruff, JavaScript syntax, and pip dependency consistency pass.
 
 ## PARTIAL — code or limited checks, acceptance incomplete
 - Browser experience: HTML/JS/CSS and HTTP path verified, `A08` error-preservation and `409` refresh fixed in `web/app.js`, plus live browser verification of `http://127.0.0.1:8765/` and Flutter Web preview `http://127.0.0.1:8766/`.
 - Mobile iOS & physical device background media: `mobile/ios` wrapper generated, but iOS build/Simulator execution requires macOS/Xcode (unrun on Windows). Physical lockscreen/Bluetooth headset controls on real devices remain part of device release QA (`PLY-03`, `PLY-17`).
 
 ## PLANNED — not implemented
-- Narrative planner/writer/validator, provider adapters, generation queue, budgets/cost ledger, production TTS or fine-tuning (`T006` next, `T007`, `T010`, `T015`).
-- Creator/reviewer web CMS and content versioning/branching editor (`T008`, `T009`).
+- TTS API adapters, Vietnamese pronunciation dictionary, audio normalization/QC, synthesis job queue & cache (`T007` next).
+- Creator/reviewer web CMS, content versioning/branching editor, telemetry/cost ledger & circuit breakers (`T008`, `T009`, `T010`).
 - Payments, store receipts/entitlements, royalty settlement, analytics and commercial operations (`T011`).
 
 ## BLOCKED
@@ -39,5 +44,5 @@ Evidence: [ONBOARDING_AUDIT_20261117.md](ONBOARDING_AUDIT_20261117.md), [T001_FL
 - Public/commercial launch (`T011`–`T014`): expert Vietnam classification/privacy review, documented per-asset rights/voice approval, security/auth/media foundation, mobile QA and store/payment gates remain unmet.
 
 ## Git / next task
-- Active branch: `main` (tracking `origin/main`), containing all verified `T000`–`T005` work.
-- Next: **T006 — Narrative AI provider adapters & schema verifier** (`READY`).
+- Active branch: `main` (tracking `origin/main`), containing all verified `T000`–`T006` work.
+- Next: **T007 — TTS API adapters + benchmark & audio pipeline** (`READY`).

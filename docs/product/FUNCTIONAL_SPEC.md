@@ -121,17 +121,17 @@ Priority P0 means critical to core architecture, not release-ready. P1 commercia
 | ID | Priority | Status | Behavior | Acceptance criterion |
 |---|---|---|---|---|
 | `NAR-01` | P0 | DEMO | Deterministic non-generative narration provider contract | Demo uses no paid inference and cannot mutate state |
-| `NAR-02` | P1 | PLANNED | Swappable LLM provider adapters | Provider failing triggers controlled fallback |
-| `NAR-03` | P1 | PLANNED | Canonical character world and rules | Canonical facts are validated before scene write |
-| `NAR-04` | P1 | PLANNED | Scene planner output strict schema | Invalid fields are rejected not silently trusted |
-| `NAR-05` | P1 | PLANNED | Narration writer with Vietnamese style guides | Output follows target length register and character voice |
-| `NAR-06` | P1 | PLANNED | Deterministic world state validation | Contradictions block commit |
-| `NAR-07` | P1 | PLANNED | Episodic memory and recent context retrieval | Relevant past events recovered by cited event ids |
-| `NAR-08` | P1 | PLANNED | Model prompt version and provider usage logs | Each output traceable to version and cost |
-| `NAR-09` | P1 | PLANNED | Generation budget token and cost caps | Unbounded retries cannot exhaust budget |
-| `NAR-10` | P1 | PLANNED | Prompt injection defense on imported text | Story text cannot issue tool or system instructions |
-| `NAR-11` | P1 | PLANNED | Safety moderation and age rating gate | Blocked output never published as audio |
-| `NAR-12` | P1 | PLANNED | Retry and safe authored fallback | Provider outage cannot corrupt run |
+| `NAR-02` | P1 | DEMO | Swappable LLM provider adapters | Provider failing triggers controlled fallback |
+| `NAR-03` | P1 | DEMO | Canonical character world and rules | Canonical facts are validated before scene write |
+| `NAR-04` | P1 | DEMO | Scene planner output strict schema | Invalid fields are rejected not silently trusted |
+| `NAR-05` | P1 | DEMO | Narration writer with Vietnamese style guides | Output follows target length register and character voice |
+| `NAR-06` | P1 | DEMO | Deterministic world state validation | Contradictions block commit |
+| `NAR-07` | P1 | DEMO | Episodic memory and recent context retrieval | Relevant past events recovered by cited event ids |
+| `NAR-08` | P1 | DEMO | Model prompt version and provider usage logs | Each output traceable to version and cost |
+| `NAR-09` | P1 | DEMO | Generation budget token and cost caps | Unbounded retries cannot exhaust budget |
+| `NAR-10` | P1 | DEMO | Prompt injection defense on imported text | Story text cannot issue tool or system instructions |
+| `NAR-11` | P1 | DEMO | Safety moderation and age rating gate | Blocked output never published as audio |
+| `NAR-12` | P1 | DEMO | Retry and safe authored fallback | Provider outage cannot corrupt run |
 | `NAR-13` | P2 | PLANNED | Meaningful branch impact evaluator | Human review and test metrics detect cosmetic choices |
 | `NAR-14` | P2 | PLANNED | SFT/LoRA optional style adapter | Fine-tuning must beat prompt baseline and be licensed |
 | `NAR-15` | P2 | PLANNED | Pairwise preference evaluation | Quality changes validated on held-out blinded stories |
@@ -242,7 +242,7 @@ Priority P0 means critical to core architecture, not release-ready. P1 commercia
 | `SEC-02` | P0 | DEMO | Authorization on every private resource | User A cannot read user B story history |
 | `SEC-03` | P0 | PLANNED | HTTPS end to end and secure tokens | No cleartext credentials in production logs |
 | `SEC-04` | P0 | PLANNED | Storage encryption and backups | Secrets and PII protected under tested key policy |
-| `SEC-05` | P0 | PLANNED | Untrusted story text prompt injection boundary | Imported metadata cannot issue system instructions |
+| `SEC-05` | P0 | DEMO | Untrusted story text prompt injection boundary | Imported metadata cannot issue system instructions |
 | `SEC-06` | P0 | PLANNED | Data minimization and retention schedule | No unnecessary raw voice recordings retained |
 | `SEC-07` | P1 | DEMO | Privacy notice and deletion workflow | User consent rights data access actionable |
 | `SEC-08` | P1 | PLANNED | API rate limit and abuse detection | Attack traffic throttled without blocking normal users |

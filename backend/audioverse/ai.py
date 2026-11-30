@@ -1,9 +1,51 @@
-"""Non-production AI contract with deterministic demo implementation.
+"""Non-production AI contract with deterministic demo implementation and T006 gateway exports.
 
 No third-party requests or voice cloning. LLM candidates never modify canonical state.
 """
 from dataclasses import dataclass
 from typing import Protocol
+
+from audioverse.narrative_ai import (
+    DeterministicMockAdapter,
+    DisabledExternalLLMAdapter,
+    GenerationBudget,
+    NarrativeGateway,
+    NarrativeGatewayError,
+    NarrativeLLMAdapter,
+    ProviderTransientError,
+    ScenePlan,
+    VietnameseStyleGuide,
+    WriterDraftOutput,
+    detect_prompt_injection,
+    moderate_content,
+    retrieve_episodic_memory,
+    validate_scene_plan,
+    validate_writer_draft,
+    wrap_untrusted_data,
+)
+
+__all__ = [
+    "DemoNarrativeProvider",
+    "DeterministicMockAdapter",
+    "DisabledExternalLLMAdapter",
+    "DisabledRemoteProvider",
+    "GenerationBudget",
+    "NarrativeDraft",
+    "NarrativeGateway",
+    "NarrativeGatewayError",
+    "NarrativeLLMAdapter",
+    "NarrativeProvider",
+    "ProviderTransientError",
+    "ScenePlan",
+    "VietnameseStyleGuide",
+    "WriterDraftOutput",
+    "detect_prompt_injection",
+    "moderate_content",
+    "retrieve_episodic_memory",
+    "validate_scene_plan",
+    "validate_writer_draft",
+    "wrap_untrusted_data",
+]
 
 
 @dataclass(frozen=True)

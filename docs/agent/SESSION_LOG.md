@@ -188,3 +188,19 @@
 - **Tests NOT RUN and why:** Native iOS build/Simulator (requires macOS/Xcode).
 - **Risks / unresolved questions:** R1 foundation (`T001`–`T005`) is now complete on Android/backend/web; R2 narrative AI adapters and strict schema verification are next in `T006`.
 - **Task state and next exact action:** `T005` DONE on `main`. Next task: **T006 — Narrative AI provider adapters & schema verifier** (`READY`). First command: `.\.venv\Scripts\python.exe -m pytest -p no:cacheprovider --basetemp=".venv\pytest_tmp"; Remove-Item -Recurse -Force ".venv\pytest_tmp" -ErrorAction SilentlyContinue`.
+
+## 2026-12-01 00:56 +07 — T006 Narrative AI Provider Adapters, Schema/World Verifier & Safety Gates
+- **Branch/commit baseline:** `main` at `181b5e6dd6f672d38e7eb3887a0adff56942a4d5` (`origin/main`), clean working tree.
+- **Objective and exact files changed:**
+  - Created `backend/audioverse/narrative_ai.py` implementing swappable `NarrativeLLMAdapter` protocol (`DeterministicMockAdapter`, `DisabledExternalLLMAdapter`), strict Pydantic `ScenePlan` and `WriterDraftOutput` schemas (`extra="forbid"`), `WorldValidator` rules for canonical character/flag/world consistency and Vietnamese style guide (`NAR-02`–`NAR-06`), event-grounded episodic memory retrieval (`NAR-07`), prompt digest & usage logging (`NAR-08`), per-request and cumulative run token/USD budget caps (`NAR-09`), English/Vietnamese prompt-injection detection & `<untrusted_data>` wrapping (`NAR-10`, `SEC-05`), safety moderation & age-tag screening (`NAR-11`), and bounded retry failover with safe authored fallback (`NAR-12`).
+  - Updated `backend/audioverse/migrations.py` with Migration `005_narrative_drafts_and_generation_audit` (`narrative_drafts`), `backend/audioverse/ai.py` (re-exporting T006 symbols while keeping legacy `DemoNarrativeProvider`/`DisabledRemoteProvider` intact), `backend/audioverse/settings.py` (`ai_enabled=False` default, `ai_max_cost_usd_per_run`, `ai_max_retries`), and `backend/audioverse/main.py` (`POST /api/v1/runs/{run_id}/narrative-draft`, `GET /api/v1/runs/{run_id}/narrative-drafts`).
+  - Added offline adversarial eval fixture `backend/tests/fixtures/narrative_eval_cases.json` and 4 test suites in `backend/tests/test_narrative_ai.py`.
+  - Updated `NAR-02`–`NAR-12` and `SEC-05` from `PLANNED` to `DEMO` in `docs/product/requirements.psv` and regenerated `docs/product/FUNCTIONAL_SPEC.md`. Updated `docs/engineering/API.md`, `docs/operations/TEST_STRATEGY.md`, `docs/tasks/T006_NARRATIVE_ADAPTERS.md`, `docs/agent/PROJECT_STATE.md`, `docs/agent/CURRENT_TASK.md`, `docs/agent/BACKLOG.md`, `CHANGELOG.md`, and `SHA256SUMS.txt`.
+- **Decisions / ADR reference:** Implements ADR-002 (AI drafts strictly non-canonical), ADR-005 (API-first adapter boundary, external calls disabled by default), and ADR-008 (bounded tokens, retries, and run cost caps).
+- **Tests RUN:**
+  - `.\.venv\Scripts\python.exe -m pytest -p no:cacheprovider --basetemp=".venv\pytest_tmp"` => **39 passed, 1 warning**.
+  - `.\.venv\Scripts\python.exe scripts/check_repo.py` => `Integrity PASS: 11 scenes, 182 requirements, assets and agent docs`.
+  - `.\.venv\Scripts\python.exe -m compileall -q backend scripts` => exit 0.
+  - `.\.venv\Scripts\python.exe -m ruff check backend scripts` => `All checks passed!`.
+- **Tests NOT RUN and why:** External paid LLM API calls intentionally disabled (zero paid inference in CI/demo); iOS native build requires macOS/Xcode.
+- **Task state and next exact action:** `T006` DONE on `main`. Next task: **T007 — TTS API adapters + benchmark & audio pipeline** (`READY`).

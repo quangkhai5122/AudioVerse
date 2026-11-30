@@ -21,6 +21,9 @@ class Settings:
     allow_demo_header: bool = True
     allow_public_sample_audio: bool = True
     require_entitlement: bool = False
+    ai_enabled: bool = False
+    ai_max_cost_usd_per_run: float = 0.05
+    ai_max_retries: int = 2
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -42,6 +45,11 @@ class Settings:
             "true",
             "yes",
         }
+        ai_enabled = os.getenv("AUDIOVERSE_AI_ENABLED", "false").lower() in {
+            "1",
+            "true",
+            "yes",
+        }
         return cls(
             env=env,
             db_path=Path(os.getenv("AUDIOVERSE_DB_PATH", str(cls.db_path))).resolve(),
@@ -49,4 +57,5 @@ class Settings:
             allow_demo_header=allow_demo,
             allow_public_sample_audio=allow_pub_audio,
             require_entitlement=req_ent,
+            ai_enabled=ai_enabled,
         )

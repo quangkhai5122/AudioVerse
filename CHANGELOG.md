@@ -1,5 +1,10 @@
 # Changelog
 
+## T006 narrative AI provider adapters, schema/world verifier & safety gates — 2026-12-01
+- Added Migration `005_narrative_drafts_and_generation_audit` (`narrative_drafts` non-canonical audit table) and explicit `ai_enabled=False` gate in `Settings`.
+- Implemented swappable `NarrativeLLMAdapter` gateway (`DeterministicMockAdapter`, `DisabledExternalLLMAdapter`), strict `ScenePlan`/`WriterDraftOutput` Pydantic schemas, canonical world-state contradiction checks, Vietnamese style guide validation, event-grounded episodic memory retrieval, English/Vietnamese prompt-injection defense, safety moderation gate, per-request/run budget caps, bounded retry failover, and safe authored fallback in `backend/audioverse/narrative_ai.py` (`NAR-02`–`NAR-12`, `SEC-05`).
+- Added `POST /api/v1/runs/{run_id}/narrative-draft` and `GET /api/v1/runs/{run_id}/narrative-drafts`, offline adversarial eval fixtures (`backend/tests/fixtures/narrative_eval_cases.json`), and expanded backend tests to 39 passing tests.
+
 ## T005 player lifecycle, progress resume, speed/sleep/seek controls & offline leases — 2026-11-18
 - Added Migration `004_playback_progress_library_and_offline_leases` (`position_ms` & `playback_speed` on `runs`, `user_library` follow table, `offline_leases` table).
 - Implemented playback progress write-back (`POST /api/v1/runs/{run_id}/progress`), continue-listening resume (`GET /api/v1/me/continue-listening`), library follow toggles (`POST /api/v1/me/library/{work_id}`, `GET /api/v1/me/library`), and license-scoped offline lease creation/validation (`POST /api/v1/downloads/leases`, `GET /api/v1/downloads/leases/{lease_id}/validate`) enforcing `offline` rights, entitlement status, storage quota (`OFFLINE_STORAGE_QUOTA_EXCEEDED`), and lease expiry (`OFFLINE_LEASE_EXPIRED`) (`CAT-07`, `CAT-08`, `LIB-01`, `LIB-02`, `PLY-05`–`PLY-08`, `PLY-11`, `PLY-13`, `PLY-14`, `PLY-18`, `INT-12`).

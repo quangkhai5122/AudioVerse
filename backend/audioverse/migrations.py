@@ -219,6 +219,38 @@ MIGRATIONS: tuple[Migration, ...] = (
         );
         """,
     ),
+    Migration(
+        version=5,
+        name="005_narrative_drafts_and_generation_audit",
+        up_sql="""
+        CREATE TABLE IF NOT EXISTS narrative_drafts (
+            id TEXT PRIMARY KEY,
+            run_id TEXT NOT NULL REFERENCES runs(id),
+            actor_id TEXT NOT NULL,
+            edition_id TEXT NOT NULL,
+            scene_id TEXT NOT NULL,
+            idempotency_key TEXT NOT NULL,
+            provider TEXT NOT NULL,
+            model_version TEXT NOT NULL,
+            prompt_version TEXT NOT NULL,
+            prompt_digest TEXT NOT NULL,
+            status TEXT NOT NULL,
+            plan_json TEXT,
+            draft_json TEXT,
+            narration_text TEXT NOT NULL,
+            validation_errors_json TEXT NOT NULL DEFAULT '[]',
+            moderation_json TEXT NOT NULL DEFAULT '{}',
+            input_tokens INTEGER NOT NULL DEFAULT 0,
+            output_tokens INTEGER NOT NULL DEFAULT 0,
+            estimated_usd REAL NOT NULL DEFAULT 0.0,
+            retry_count INTEGER NOT NULL DEFAULT 0,
+            latency_ms INTEGER NOT NULL DEFAULT 0,
+            requires_human_review INTEGER NOT NULL DEFAULT 1,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(run_id, idempotency_key)
+        );
+        """,
+    ),
 )
 
 
