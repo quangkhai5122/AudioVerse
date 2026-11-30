@@ -13,6 +13,8 @@ local_data/
 .flutter-plugins*
 .packages
 build/
+dist/
+*.zip
 coverage/
 .idea/
 .vscode/

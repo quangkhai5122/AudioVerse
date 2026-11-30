@@ -1,9 +1,9 @@
 # Changelog
 
 ## T010B R2 UI integration & end-to-end system QA — 2026-12-01
-- Integrated R2 capabilities into Flutter (`CatalogScreen` attribution/AI voice badges, library follow toggle, Analytics Opt-Out privacy dialog; `StoryScreen` edition/version/fork banner, hands-free passive default, non-destructive What-If fork picker, content report dialog) and expanded widget suite to 9 passing tests (`0` analyze issues, debug APK rebuilt).
-- Integrated R2 controls into localhost Web player (`/`) and interactive Content Studio (`/studio` with live graph validator & Vietnamese TTS benchmark in `web/studio.js`).
-- Passed full-stack live E2E system QA across Web browser (14/14 steps, 0 console errors) and Android 15 Emulator (`audioverse_api35`) with verified SQLite state across runs, events, signed offline leases, media delivery logs, library follows, privacy opt-out, and content reports.
+- Integrated R2 capabilities into Flutter (`CatalogScreen` attribution/AI voice badges, library follow toggle, Analytics Opt-Out privacy dialog; `StoryScreen` edition/version/fork banner, hands-free passive default, non-destructive What-If fork picker, content report dialog, separated player action row) and expanded widget suite to 9 passing tests (`0` analyze issues, Android debug APK & Flutter Web builds verified).
+- Integrated R2 controls into localhost Web player (`/`) and interactive Content Studio (`/studio` with live graph validator & Vietnamese TTS benchmark in `web/studio.js`), added localhost-only CORS (`8765`/`8766`) and `/favicon.ico`, and upgraded `scripts/dev_windows.ps1` and `scripts/package_release.py` (`dist/` reproducible packages + SHA-256 manifest).
+- Passed full-stack live E2E system QA across Web browser (14/14 steps), Flutter Web preview (6/6 checks, 0 CORS/console errors), and Android 15 Emulator (`audioverse_api35`) with verified SQLite state across runs, events, signed offline leases, media delivery logs, library follows, privacy opt-out, and content reports.
 
 ## T010 privacy-aware telemetry, atomic AI cost ledger, circuit breakers & kill switches — 2026-12-01
 - Added Migration `009_telemetry_cost_ledger_and_kill_switches` (`user_privacy_preferences`, `telemetry_events`, append-only `ai_cost_ledger` with DB immutability triggers, `feature_kill_switches`, `provider_circuit_state`, `alert_incidents`).

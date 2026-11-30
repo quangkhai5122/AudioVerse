@@ -287,3 +287,21 @@
   - **Live Android 15 Emulator E2E QA (`emulator-5554` against `http://10.0.2.2:8765`):** Verified cross-platform library follow sync (`Đang theo dõi`), continue-listening resume to `s3` at saved seek position, signed offline lease creation (`POST /api/v1/downloads/leases 201`), content report submission (`POST /api/v1/reports 201`), passive-next progression (`s3 -> s5`, `GET /api/v1/audio/s5.mp3 200`), non-destructive What-If fork back to `s3` triggering offline lease server revalidation (`GET /api/v1/downloads/leases/.../validate 200`) and signed private media delivery (`GET /api/v1/media/demo-audio-s3?token=... 200`, `108,921` bytes), plus analytics opt-out suppression verified directly in SQLite (`3` runs, `7` events, `1` offline lease, `2` media delivery logs, `1` library follow, `1` privacy opt-out, `2` content reports, `3` telemetry events).
 - **Tests NOT RUN and why:** Native iOS build/Simulator (requires macOS/Xcode); live paid cloud AI/TTS & live IAP billing (disabled/blocked).
 - **Task state and next exact action:** `T010B` DONE on `main`. Next roadmap milestone `T011` (`In-app purchase, entitlement and creator royalties`) remains `BLOCKED` pending owner decisions (`D001`–`D008`) and external legal/payment review.
+
+## 2026-12-01 02:15 +07 — T010B Live Experience Launch, Flutter Web Preview & Reproducible Packaging
+- **Branch/commit baseline:** `main` at `3b59ba7851835308e22a5545f49f2fa4de1bfe8d` (`origin/main`), clean working tree.
+- **Objective and exact files changed:**
+  - Added strict localhost-only `CORSMiddleware` (`127.0.0.1`/`localhost` ports `8765` & `8766`) and `/favicon.ico` SVG route in `backend/audioverse/main.py` (with regression assertions in `backend/tests/test_api.py`), plus favicon links in `web/index.html` and `web/studio.html`.
+  - Polished `mobile/lib/screens/story_screen.dart` player card layout by placing `Hẹn giờ ngủ` and `Tải offline` on their own centered row below the 5 speed chips to prevent layout reflow on toggle.
+  - Added Flutter Web target scaffolding (`mobile/web/`), removed auto-generated counter boilerplate `mobile/test/widget_test.dart`, and built `mobile/build/web` pointing to `http://127.0.0.1:8765`.
+  - Upgraded `scripts/dev_windows.ps1` (`.venv` auto-detect, `-SkipTests`, `-InstallDeps`, reliable `--basetemp` pytest, URL printout), `scripts/package_release.py` (CLI `--out-dir`, `--suffix`, `--include-apk`, `--include-flutter-web`, `SHA256SUMS_<date>.txt` into gitignored `dist/`), `.gitignore` (`dist/`, `*.zip`), and `README.md`.
+- **Live servers & packaged artifacts verified:**
+  - Live FastAPI server running on `http://127.0.0.1:8765/` (`/`, `/studio`, `/docs`) and live Flutter Web preview server running on `http://127.0.0.1:8766/` — verified end-to-end in real browser (6/6 checks pass, 0 console/CORS errors, `passive-next` & `206 Partial Content` audio streaming confirmed).
+  - Packaged reproducible `dist/` bundle (`AudioVerse_Demo_2026-12-01.zip`, `AudioVerse_Documentation_2026-12-01.zip`, `AudioVerse_Android_Debug_2026-12-01.apk`, `AudioVerse_FlutterWeb_2026-12-01.zip`, and `SHA256SUMS_2026-12-01.txt`).
+- **Tests RUN:**
+  - `.\.venv\Scripts\python.exe -m pytest -p no:cacheprovider --basetemp=".venv\pytest_tmp"` => **46 passed, 1 warning**.
+  - `.\.venv\Scripts\python.exe scripts/check_repo.py` => `Integrity PASS: 11 scenes, 182 requirements, assets and agent docs`.
+  - `.\.venv\Scripts\python.exe -m ruff check backend scripts` => `All checks passed!`.
+  - `D:\flutter\bin\flutter.bat analyze` & `D:\flutter\bin\flutter.bat test -r expanded` => `No issues found!`, **9 passed**.
+  - `D:\flutter\bin\flutter.bat build web --dart-define=API_BASE=http://127.0.0.1:8765` => `√ Built build\web`.
+- **Task state and next exact action:** Live demo & `dist/` packages ready for owner interaction. R3/R4 (`T011`–`T014`) remain `BLOCKED` awaiting owner decisions `D001`–`D008`.

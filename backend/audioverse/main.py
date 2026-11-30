@@ -9,6 +9,7 @@ from contextlib import asynccontextmanager
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, Header, HTTPException, Query, Response
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -384,6 +385,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         yield
 
     app = FastAPI(title="AudioVerse — Local Demo API", version="0.1.0", lifespan=lifespan)
+    # Localhost-only CORS so Flutter Web preview (port 8766) can call local FastAPI (port 8765).
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[
+            "http://127.0.0.1:8765",
+            "http://localhost:8765",
+            "http://127.0.0.1:8766",
+            "http://localhost:8766",
+        ],
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "X-Demo-Actor", "Range"],
+    )
 
     def resolve_principal(
         authorization: Annotated[str | None, Header()] = None,
@@ -1592,6 +1606,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/robots.txt", include_in_schema=False)
     def robots():
         return Response("User-agent: *\nDisallow: /\n", media_type="text/plain")
+
+    @app.get("/favicon.ico", include_in_schema=False)
+    def favicon():
+        svg = (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+            '<rect width="64" height="64" rx="16" fill="#0d1220"/>'
+            '<circle cx="32" cy="32" r="18" fill="none" stroke="#67d8c4" stroke-width="5"/>'
+            '<circle cx="32" cy="32" r="7" fill="#67d8c4"/></svg>'
+        )
+        return Response(svg, media_type="image/svg+xml", headers={"Cache-Control": "public, max-age=86400"})
 
     return app
 

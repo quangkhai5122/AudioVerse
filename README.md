@@ -2,20 +2,32 @@
 
 **A working local reference repository + long-running AI Coding Agent handoff.**
 
-> **Status (2026-11-17): developer proof of concept only.** The demo contains an original Vietnamese mystery, 11 short machine-generated MP3 excerpts, a deterministic branching engine, SQLite event log, idempotent transition API, basic rights gating, a browser demo, and a Flutter UI source starter. **No real AI model calls, commercial audio rights verification, user authentication, payments, production data protection, offline license enforcement, native Flutter build validation, game licensing, or commercial launch approval are implemented.**
+> **Status (2026-12-01): R0–R2 developer prototype & QA build — NOT production/commercial cleared.** The repository includes an original 11-scene Vietnamese mystery, synthetic demo narration MP3s, deterministic branching engine, SQLite event ledger with versioned migrations (`001`–`009`), Bearer auth/RBAC/audit chains, signed media delivery & offline leases, narrative AI verifier/safety gateway (external paid LLM disabled by default), TTS adapter/QC/benchmark pipeline (external paid TTS disabled), Content Studio maker-checker CMS, edition versioning/graph validator/What-If forks, privacy-aware telemetry/atomic cost ledger/kill switches, localhost Web UI (`/` & `/studio`), and Flutter Android/iOS/Web client. **Live paid cloud AI/TTS, real store billing/IAP, commercial audio licenses, Vietnam game/service regulatory clearance, iOS/Xcode device builds, and public cloud deployment remain BLOCKED until R3/R4 release gates pass.**
 
-## Quick start — Windows PowerShell
+## Quick start — Live Local Experience (Windows PowerShell)
 
 ```powershell
-cd audioverse-starter
-py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -e ".[dev]"
-$env:AUDIOVERSE_DB_PATH = "$PWD\local_data\audioverse.db"
-python -m audioverse.main
+# 1. Khởi chạy Backend FastAPI + Web Player (/) + Content Studio (/studio) + OpenAPI (/docs):
+powershell -ExecutionPolicy Bypass -File scripts/dev_windows.ps1
+
+# 2. (Tùy chọn) Mở bản xem trước ứng dụng Flutter ngay trên trình duyệt (cổng 8766):
+python -m http.server 8766 --bind 127.0.0.1 --directory mobile/build/web
 ```
 
-Open `http://127.0.0.1:8765/` (web demo) and `http://127.0.0.1:8765/docs` (interactive API). The launcher defaults to localhost; the bind address is not enforced, so never override it with a LAN/public bind. The `media/demo/*.mp3` files are included. To regenerate synthetic recordings: `python scripts/generate_demo_audio.py` (requires espeak + ffmpeg).
+Open:
+- **Web Player:** `http://127.0.0.1:8765/`
+- **Content Studio (Graph Validator & TTS Benchmark):** `http://127.0.0.1:8765/studio`
+- **Interactive API Docs:** `http://127.0.0.1:8765/docs`
+- **Flutter Web Preview (optional, port 8766):** `http://127.0.0.1:8766/`
+
+The launcher binds strictly to `127.0.0.1` and localhost-only CORS (`8765`/`8766`); never expose this demo server to LAN/Internet.
+
+## Package reproducible demo artifacts (`dist/`)
+
+```powershell
+# Đóng gói mã nguồn demo, tài liệu, bản Android debug APK và bản Flutter Web vào dist/ kèm SHA256SUMS:
+.\.venv\Scripts\python.exe scripts/package_release.py --include-apk --include-flutter-web
+```
 
 ## Quick start — macOS/Linux
 
@@ -28,14 +40,14 @@ python -m audioverse.main
 
 ## Run tests
 
-```bash
-python -m pytest
-python -m compileall -q backend
+```powershell
+.\.venv\Scripts\python.exe -m pytest -p no:cacheprovider --basetemp=".venv\pytest_tmp"; Remove-Item -Recurse -Force ".venv\pytest_tmp" -ErrorAction SilentlyContinue
+.\.venv\Scripts\python.exe scripts/check_repo.py
+.\.venv\Scripts\python.exe -m ruff check backend scripts
+Push-Location mobile; D:\flutter\bin\flutter.bat analyze; D:\flutter\bin\flutter.bat test -r expanded; Pop-Location
 ```
 
-Takeover audit on 2026-11-17: **17 backend tests passed** on Windows/Python 3.13.9, with one Starlette/httpx deprecation warning. Repository integrity, compilation, full configured Ruff, JavaScript syntax and loopback HTTP/11-MP3 delivery checks passed. Real browser listening and Flutter analyze/test/native/device validation were not run. See the [current audit](docs/agent/ONBOARDING_AUDIT_20261117.md) for exact evidence; earlier packaging claims are historical.
-
-On the audited workstation, `python` may resolve to the Windows Store alias or base `D:\miniconda3\python.exe` (which lacks FastAPI), and registered `py -3.14` is unusable. A local ignored environment was created with `& 'D:\miniconda3\python.exe' -m venv .venv`; use `.\.venv\Scripts\python.exe -m pytest -p no:cacheprovider --basetemp=".venv\pytest_tmp"` (avoids cross-session Windows `%TEMP%`/`.pytest_cache` ACL errors in sandboxed shells) and `.\.venv\Scripts\python.exe scripts/check_repo.py`. Other machines should choose an installed Python >=3.11 rather than copying this machine-specific path.
+Verified on Windows/Python 3.13.9 & Flutter 3.50.0 (2026-12-01): **46 backend tests passed** (1 Starlette/httpx warning), **9 Flutter widget tests passed** (0 analyze issues), Android debug APK & Flutter Web builds pass, plus live Web E2E (`/`, `/studio`) and live Android 15 Emulator E2E QA passed. See [PROJECT_STATE.md](docs/agent/PROJECT_STATE.md) and [SESSION_LOG.md](docs/agent/SESSION_LOG.md) for full evidence.
 
 ## Project navigation
 
@@ -59,7 +71,7 @@ content/demo_story/     Original Vietnamese sample story (11 scenes)
 content/licenses/       Demo-only content rights manifest
 media/demo/             11 original synthetic narration clips; no Internet audio
 web/                    Working localhost interactive browser experience
-mobile/lib/             Flutter mobile source (Android/iOS templates not generated)
+mobile/                 Flutter Android, iOS & Web client + 9 widget tests
 docs/product/           PRD, journeys, requirements, product research
 docs/engineering/       API, architecture, story engine, AI, TTS, data, security
 docs/operations/        Legal gates, content onboarding, testing, releases, incident response

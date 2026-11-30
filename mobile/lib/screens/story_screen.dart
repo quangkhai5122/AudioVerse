@@ -712,6 +712,15 @@ class _StoryScreenState extends State<StoryScreen>
                                   ? null
                                   : (_) => _changeSpeed(spd),
                             ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 8,
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
                           TextButton.icon(
                             onPressed: _busy
                                 ? null

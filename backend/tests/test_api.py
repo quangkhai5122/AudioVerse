@@ -23,8 +23,27 @@ def test_health_and_catalog(client):
     assert catalog[0]["mode"] == "interactive"
     assert client.get("/api/v1/works/unknown").status_code == 404
     assert client.get("/").status_code == 200
+    assert client.get("/favicon.ico").status_code == 200
     assert client.get("/web/style.css").status_code == 200
+    assert client.get("/web/studio.js").status_code == 200
     assert client.get("/web/secrets.txt").status_code == 404
+    # Localhost-only CORS allows Flutter Web preview (port 8766), blocks untrusted origins
+    cors_ok = client.options(
+        "/api/v1/catalog",
+        headers={
+            "Origin": "http://127.0.0.1:8766",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert cors_ok.headers.get("access-control-allow-origin") == "http://127.0.0.1:8766"
+    cors_bad = client.options(
+        "/api/v1/catalog",
+        headers={
+            "Origin": "https://untrusted.example",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert cors_bad.headers.get("access-control-allow-origin") is None
 
 
 def test_complete_story_and_event_log(client):
