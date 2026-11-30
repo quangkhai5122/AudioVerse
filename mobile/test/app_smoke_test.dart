@@ -132,6 +132,12 @@ class FakeAudioVerseApi extends AudioVerseApi {
   final List<int> submittedExpectedVersions = <int>[];
   final List<int> savedPositionsMs = <int>[];
   final List<double> savedSpeeds = <double>[];
+  final Set<String> followedIds = <String>{};
+  final List<String> telemetryEvents = <String>[];
+  final List<Map<String, String>> submittedReports = <Map<String, String>>[];
+  bool analyticsOptOut = false;
+  int passiveNextCalls = 0;
+  int forkCalls = 0;
   int getRunCalls = 0;
 
   static const StorySummary demoStory = StorySummary(
@@ -263,6 +269,82 @@ class FakeAudioVerseApi extends AudioVerseApi {
   @override
   Future<bool> validateOfflineLease(String leaseId) async =>
       offlineLeaseValidOnServer;
+
+  @override
+  Future<Set<String>> followedWorkIds() async => Set<String>.from(followedIds);
+
+  @override
+  Future<bool> setWorkFollow(String workId, {required bool followed}) async {
+    if (followed) {
+      followedIds.add(workId);
+    } else {
+      followedIds.remove(workId);
+    }
+    return followed;
+  }
+
+  @override
+  Future<bool> setAnalyticsOptOut(bool optOut) async {
+    analyticsOptOut = optOut;
+    return analyticsOptOut;
+  }
+
+  @override
+  Future<void> recordTelemetryEvent(
+    String eventType, {
+    String? workId,
+    String? editionId,
+    String? sceneId,
+  }) async {
+    if (!analyticsOptOut) {
+      telemetryEvents.add(eventType);
+    }
+  }
+
+  @override
+  Future<StoryRun> passiveNext(StoryRun run, String idempotencyKey) async {
+    passiveNextCalls += 1;
+    final defaultChoice = run.scene.choices.first.id;
+    return choose(run, defaultChoice, idempotencyKey);
+  }
+
+  @override
+  Future<StoryRun> forkRun(
+    String runId, {
+    required int targetVersion,
+  }) async {
+    forkCalls += 1;
+    final sceneId = targetVersion == 0 ? 's0' : 's1';
+    serverRun = StoryRun(
+      id: 'run-fork-$forkCalls',
+      storyId: demoStory.id,
+      version: targetVersion,
+      parentRunId: runId,
+      forkedFromVersion: targetVersion,
+      scene: scenes[sceneId]!,
+    );
+    return serverRun;
+  }
+
+  @override
+  Future<ContentReportReceipt> submitContentReport({
+    required String workId,
+    String? editionId,
+    required String category,
+    required String reason,
+  }) async {
+    submittedReports.add({
+      'work_id': workId,
+      'category': category,
+      'reason': reason,
+    });
+    return ContentReportReceipt(
+      reportId: 'rep-test-${submittedReports.length}',
+      workId: workId,
+      category: category,
+      status: 'open',
+    );
+  }
 
   @override
   Future<StoryRun> choose(
@@ -501,6 +583,7 @@ void main() {
       );
       expect(find.text('Thử tải lại âm thanh'), findsOneWidget);
 
+      await tester.ensureVisible(find.text('Thử tải lại âm thanh'));
       await tester.tap(find.text('Thử tải lại âm thanh'));
       await tester.pumpAndSettle();
 
@@ -627,6 +710,85 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Tải offline'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'T010B: Catalog follow toggle, attribution badge, and analytics opt-out privacy dialog',
+    (WidgetTester tester) async {
+      final api = FakeAudioVerseApi();
+      final audio = FakeSceneAudioController();
+
+      await tester.pumpWidget(
+        AudioVerseApp(api: api, audioControllerBuilder: () => audio),
+      );
+      await tester.pumpAndSettle();
+
+      // Voice attribution & synthetic label rendered (`CAT-07`, `CAT-08`)
+      expect(find.textContaining('Giọng đọc AI (tổng hợp)'), findsOneWidget);
+      expect(find.textContaining('Tác phẩm gốc AudioVerse'), findsOneWidget);
+      expect(api.telemetryEvents, contains('app_open'));
+
+      // Follow toggle persists to library (`LIB-01`)
+      expect(find.text('Theo dõi'), findsOneWidget);
+      await tester.tap(find.text('Theo dõi'));
+      await tester.pumpAndSettle();
+      expect(find.text('Đang theo dõi'), findsOneWidget);
+      expect(api.followedIds, contains('ben-kia-canh-cua'));
+
+      // Privacy dialog toggles analytics opt-out (`LIB-07`)
+      await tester.tap(find.byTooltip('Quyền riêng tư'));
+      await tester.pumpAndSettle();
+      expect(find.text('Quyền riêng tư & Phân tích'), findsOneWidget);
+      await tester.tap(find.text('Từ chối thu thập phân tích'));
+      await tester.pumpAndSettle();
+      expect(api.analyticsOptOut, isTrue);
+      expect(find.text('Đã tắt thu thập dữ liệu phân tích.'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'T010B: Passive-next default progression, non-destructive what-if fork, and content report submission',
+    (WidgetTester tester) async {
+      final api = FakeAudioVerseApi();
+      final audio = FakeSceneAudioController();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: StoryScreen(
+            story: FakeAudioVerseApi.demoStory,
+            api: api,
+            audioController: audio,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // 1. Passive-next advances hands-free from s0 -> s1 (`INT-09`)
+      await tester.ensureVisible(find.text('Nghe thụ động (Mặc định)'));
+      await tester.tap(find.text('Nghe thụ động (Mặc định)'));
+      await tester.pumpAndSettle();
+      expect(api.passiveNextCalls, equals(1));
+      expect(find.text('Trong kho thiết bị'), findsOneWidget);
+
+      // 2. Non-destructive What-If fork back to version 0 (`INT-13`, `INT-17`)
+      await tester.ensureVisible(find.text('Thử nhánh khác (What-If)'));
+      await tester.tap(find.text('Thử nhánh khác (What-If)'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tách nhánh mới từ phiên bản 0'));
+      await tester.pumpAndSettle();
+      expect(api.forkCalls, equals(1));
+      expect(find.text('Tín hiệu lúc nửa đêm'), findsOneWidget);
+      expect(find.textContaining('Nhánh What-If từ v0'), findsOneWidget);
+
+      // 3. Content report submission via AppBar flag action (`SEC-15`)
+      await tester.tap(find.byTooltip('Báo cáo nội dung'));
+      await tester.pumpAndSettle();
+      expect(find.text('Báo cáo nội dung / âm thanh'), findsOneWidget);
+      await tester.tap(find.text('Gửi báo cáo'));
+      await tester.pumpAndSettle();
+      expect(api.submittedReports.length, equals(1));
+      expect(find.textContaining('Đã ghi nhận báo cáo (rep-test-1)'), findsOneWidget);
     },
   );
 }

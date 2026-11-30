@@ -43,6 +43,7 @@ class SceneInfo {
     required this.choices,
     required this.memoryNotes,
     required this.ending,
+    this.defaultChoiceId,
   });
   final String id;
   final String title;
@@ -50,6 +51,8 @@ class SceneInfo {
   final List<StoryChoice> choices;
   final List<String> memoryNotes;
   final bool ending;
+  final String? defaultChoiceId;
+
   factory SceneInfo.fromJson(Map<String, dynamic> json) => SceneInfo(
     id: json['id'] as String,
     title: json['title'] as String,
@@ -59,6 +62,7 @@ class SceneInfo {
         .toList(),
     memoryNotes: (json['memory_notes'] as List<dynamic>).cast<String>(),
     ending: json['ending'] as bool,
+    defaultChoiceId: json['default_choice_id'] as String?,
   );
 }
 
@@ -71,6 +75,8 @@ class StoryRun {
     this.editionId = 'ben-kia-canh-cua-ed1',
     this.positionMs = 0,
     this.playbackSpeed = 1.0,
+    this.parentRunId,
+    this.forkedFromVersion,
   });
 
   final String id;
@@ -79,6 +85,8 @@ class StoryRun {
   final int version;
   final int positionMs;
   final double playbackSpeed;
+  final String? parentRunId;
+  final int? forkedFromVersion;
   final SceneInfo scene;
 
   factory StoryRun.fromJson(Map<String, dynamic> json) => StoryRun(
@@ -88,8 +96,32 @@ class StoryRun {
     version: json['version'] as int,
     positionMs: (json['position_ms'] as num?)?.toInt() ?? 0,
     playbackSpeed: (json['playback_speed'] as num?)?.toDouble() ?? 1.0,
+    parentRunId: json['parent_run_id'] as String?,
+    forkedFromVersion: (json['forked_from_version'] as num?)?.toInt(),
     scene: SceneInfo.fromJson(json['scene'] as Map<String, dynamic>),
   );
+}
+
+class ContentReportReceipt {
+  const ContentReportReceipt({
+    required this.reportId,
+    required this.workId,
+    required this.category,
+    required this.status,
+  });
+
+  final String reportId;
+  final String workId;
+  final String category;
+  final String status;
+
+  factory ContentReportReceipt.fromJson(Map<String, dynamic> json) =>
+      ContentReportReceipt(
+        reportId: json['report_id'] as String,
+        workId: json['work_id'] as String,
+        category: json['category'] as String,
+        status: json['status'] as String,
+      );
 }
 
 class OfflineSceneLease {

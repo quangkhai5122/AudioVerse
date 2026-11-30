@@ -8,31 +8,89 @@
 </head>
 <body>
   <div class="shell">
-    <header class="top"><div class="brand"><span class="mark">◉</span><span>Audio<span class="accent">Verse</span></span></div>
-    <div class="tag">LOCAL DEMO · ORIGINAL STORY</div></header>
+    <header class="top">
+      <div class="brand"><span class="mark">◉</span><span>Audio<span class="accent">Verse</span></span></div>
+      <div class="top-actions">
+        <a class="tag link-tag" href="/studio">CONTENT STUDIO</a>
+        <div class="tag">LOCAL DEMO · R2 VERIFIED</div>
+      </div>
+    </header>
     <main>
       <section class="hero">
         <p class="eyebrow">TRUYỆN AUDIO TƯƠNG TÁC · TIẾNG VIỆT</p>
         <h1>Một câu chuyện.<br><em>Nhiều số phận.</em></h1>
         <p class="lead">Nghe như một audiobook. Lựa chọn như một người trong cuộc. Mỗi quyết định thay đổi manh mối và kết cục.</p>
-        <p class="warning">Bản thử kỹ thuật: toàn bộ nội dung là nguyên bản, giọng tổng hợp eSpeak minh họa; AI từ xa và thanh toán chưa được bật.</p>
+        <p id="attribution" class="warning">Bản thử kỹ thuật: toàn bộ nội dung là nguyên bản, giọng tổng hợp eSpeak minh họa; AI từ xa và thanh toán chưa được bật.</p>
       </section>
       <section class="reader" aria-label="Trải nghiệm câu chuyện">
-        <aside class="poster"><div class="poster-inner"><span class="poster-mini">AUDIOVERSE ORIGINAL</span><div class="moon"></div><div class="poster-title">BÊN KIA<br>CÁNH CỬA</div><div class="poster-sub">BÍ ẨN TRẠM PHÁT THANH</div></div></aside>
+        <aside class="poster">
+          <div class="poster-inner">
+            <span class="poster-mini">AUDIOVERSE ORIGINAL</span>
+            <div class="moon"></div>
+            <div class="poster-title">BÊN KIA<br>CÁNH CỬA</div>
+            <div class="poster-sub">BÍ ẨN TRẠM PHÁT THANH</div>
+          </div>
+        </aside>
         <div class="scene-panel">
           <p id="hint" class="eyebrow">CHUẨN BỊ TRẢI NGHIỆM</p>
           <h2 id="scene-title">Bên Kia Cánh Cửa</h2>
-          <p id="scene-text" class="story-text">Nhấn “Bắt đầu” để nghe và bước vào câu chuyện.</p>
+          <p id="scene-text" class="story-text">Nhấn “Bắt đầu câu chuyện” để nghe và bước vào câu chuyện.</p>
           <ul id="notes" class="notes" aria-label="Những điều đã biết"></ul>
-          <div class="audio-card"><div class="audio-title"><span class="signal">♫</span> Giọng đọc demo · Synthesized locally</div><audio id="player" controls preload="none" aria-label="Trình phát truyện"></audio><div class="mini-note">Audio tạo từ văn bản nguyên bản bằng eSpeak. Bản thương mại sẽ dùng người kể/giọng AI có quyền khai thác.</div></div>
+          <div class="audio-card">
+            <div class="audio-head">
+              <div class="audio-title"><span class="signal">♫</span> <span id="voice-label">Giọng đọc AI (tổng hợp nội bộ · eSpeak)</span></div>
+              <label class="speed-box">Tốc độ:
+                <select id="speed" aria-label="Tốc độ phát">
+                  <option value="0.8">0.8x</option>
+                  <option value="1" selected>1.0x</option>
+                  <option value="1.25">1.25x</option>
+                  <option value="1.5">1.5x</option>
+                  <option value="2">2.0x</option>
+                </select>
+              </label>
+            </div>
+            <audio id="player" controls preload="none" aria-label="Trình phát truyện"></audio>
+            <div class="mini-note">Audio tạo từ văn bản nguyên bản bằng eSpeak. Bản thương mại chỉ dùng người kể/giọng AI có quyền khai thác đã phê duyệt.</div>
+          </div>
           <div id="choices" class="choices" aria-label="Các lựa chọn"></div>
-          <div class="buttons"><button id="start" class="primary">Bắt đầu câu chuyện</button><button id="reset" class="secondary" hidden>Chơi lại từ đầu</button></div>
+          <div class="buttons">
+            <button id="start" class="primary" type="button">Bắt đầu câu chuyện</button>
+            <button id="passive-next" class="secondary" type="button" hidden>Nghe thụ động (Mặc định)</button>
+            <button id="fork-btn" class="secondary" type="button" hidden>Thử nhánh khác (What-If)</button>
+            <button id="follow-btn" class="secondary" type="button">Theo dõi</button>
+            <button id="reset" class="secondary" type="button" hidden>Chơi lại từ đầu</button>
+          </div>
           <p id="status" role="status"></p>
         </div>
       </section>
-      <section class="lower"><div><h3>Hành trình của bạn</h3><p>Lịch sử lựa chọn được lưu trong SQLite demo. Tải lại trang có thể khôi phục phiên chơi trên cùng trình duyệt.</p><ol id="timeline" class="timeline"></ol></div><div><h3>Quy tắc sản phẩm</h3><p>AI không được sửa các sự kiện cốt lõi. Các lựa chọn khóa/mở theo manh mối; yêu cầu lặp không ghi nhận sự kiện hai lần.</p><p class="small">Bản này không có đăng nhập thật, không có thanh toán, không cho phép đưa dữ liệu cá nhân hoặc audio Internet vào.</p></div></section>
+      <section class="lower">
+        <div>
+          <h3>Hành trình của bạn</h3>
+          <p>Lịch sử lựa chọn bất biến lưu trong SQLite demo; rẽ nhánh What-If tạo phiên mới mà không sửa lịch sử cũ.</p>
+          <ol id="timeline" class="timeline"></ol>
+        </div>
+        <div>
+          <h3>Quyền riêng tư &amp; Báo cáo nội dung</h3>
+          <label class="privacy-toggle">
+            <input id="opt-out" type="checkbox">
+            <span>Từ chối thu thập phân tích (Analytics Opt-Out)</span>
+          </label>
+          <p id="privacy-status" class="small">Phân tích ẩn danh đang bật; không lưu văn bản truyện hoặc PII.</p>
+          <form id="report-form" class="report-form">
+            <select id="report-category" aria-label="Loại báo cáo">
+              <option value="audio_broken">Âm thanh lỗi / không phát</option>
+              <option value="rights_claim">Vấn đề bản quyền</option>
+              <option value="unsafe_content">Nội dung không phù hợp</option>
+              <option value="other">Khác</option>
+            </select>
+            <input id="report-reason" type="text" minlength="5" maxlength="300" placeholder="Mô tả vấn đề cần báo cáo..." required>
+            <button type="submit" class="secondary">Gửi báo cáo</button>
+          </form>
+          <p id="report-status" class="small" role="status"></p>
+        </div>
+      </section>
     </main>
-    <footer>AudioVerse · Developer research prototype · <a href="/docs" target="_blank" rel="noopener">API Docs</a></footer>
+    <footer>AudioVerse · Developer research prototype · <a href="/studio">Content Studio</a> · <a href="/docs" target="_blank" rel="noopener">API Docs</a></footer>
   </div>
   <script src="/web/app.js" defer></script>
 </body>

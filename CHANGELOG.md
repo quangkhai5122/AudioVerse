@@ -1,5 +1,10 @@
 # Changelog
 
+## T010B R2 UI integration & end-to-end system QA — 2026-12-01
+- Integrated R2 capabilities into Flutter (`CatalogScreen` attribution/AI voice badges, library follow toggle, Analytics Opt-Out privacy dialog; `StoryScreen` edition/version/fork banner, hands-free passive default, non-destructive What-If fork picker, content report dialog) and expanded widget suite to 9 passing tests (`0` analyze issues, debug APK rebuilt).
+- Integrated R2 controls into localhost Web player (`/`) and interactive Content Studio (`/studio` with live graph validator & Vietnamese TTS benchmark in `web/studio.js`).
+- Passed full-stack live E2E system QA across Web browser (14/14 steps, 0 console errors) and Android 15 Emulator (`audioverse_api35`) with verified SQLite state across runs, events, signed offline leases, media delivery logs, library follows, privacy opt-out, and content reports.
+
 ## T010 privacy-aware telemetry, atomic AI cost ledger, circuit breakers & kill switches — 2026-12-01
 - Added Migration `009_telemetry_cost_ledger_and_kill_switches` (`user_privacy_preferences`, `telemetry_events`, append-only `ai_cost_ledger` with DB immutability triggers, `feature_kill_switches`, `provider_circuit_state`, `alert_incidents`).
 - Implemented privacy-aware event taxonomy with explicit opt-out and raw-text/PII redaction, atomic idempotent AI cost ledger with per-user/global spend ceilings, provider circuit breakers, remote feature kill switch halting generation routes without app release, and operational alerts/dashboard in `backend/audioverse/telemetry.py` (`OPS-01`–`OPS-05`, `OPS-07`, `OPS-08`, `BIL-07`, `BIL-08`, `LIB-07`).

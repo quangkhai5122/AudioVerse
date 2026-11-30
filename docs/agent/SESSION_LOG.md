@@ -268,3 +268,22 @@
   - `D:\flutter\bin\flutter.bat analyze` & `D:\flutter\bin\flutter.bat test -r expanded` (in `mobile/`) => `No issues found!`, **7 passed**.
 - **Tests NOT RUN and why:** Native iOS build/Simulator (requires macOS/Xcode); live paid cloud AI/TTS and live store billing (explicitly disabled/blocked).
 - **Task state and next exact action:** `T010` DONE on `main` (entire R0/R1/R2 engineering scope `T000`–`T010` DONE). Next roadmap task `T011` is `BLOCKED` awaiting owner decisions `D001`–`D008` and legal/payment review.
+
+## 2026-12-01 01:53 +07 — T010B R2 UI Integration & Full-Stack System QA (Web + Android 15 Emulator)
+- **Branch/commit baseline:** `main` at `f8f303c224cb9ddb28f74e256ca1c9d1a2173e61` (`origin/main`), clean working tree.
+- **Objective and exact files changed:**
+  - Updated `mobile/lib/models/story_models.dart`, `mobile/lib/services/api_client.dart`, `mobile/lib/screens/catalog_screen.dart`, and `mobile/lib/screens/story_screen.dart` to integrate R2 capabilities: attribution/AI voice badges (`CAT-07`, `CAT-08`), library follow toggle (`LIB-01`), Analytics Opt-Out privacy dialog (`LIB-07`), edition/version/fork lineage banner, hands-free passive default (`INT-09`), non-destructive What-If fork version picker (`INT-13`, `INT-17`), and content safety/audio report dialog (`SEC-15`). Expanded `mobile/test/app_smoke_test.dart` to 9 deterministic widget tests.
+  - Updated `web/index.html`, `web/app.js`, `web/style.css`, `web/studio.html`, added `web/studio.js`, and allowlisted `studio.js` in `backend/audioverse/main.py` to expose all R2 player/privacy/report controls on `/` and interactive Graph Validator + Vietnamese TTS Benchmark widgets on `/studio`.
+  - Created `docs/tasks/T010B_UI_INTEGRATION_QA.md` and updated `docs/agent/OWNER_DECISIONS.md`, `docs/operations/TEST_STRATEGY.md`, `docs/agent/PROJECT_STATE.md`, `docs/agent/CURRENT_TASK.md`, `docs/agent/BACKLOG.md`, `CHANGELOG.md`, and `SHA256SUMS.txt`.
+- **Tests RUN:**
+  - `node --check web/app.js` & `node --check web/studio.js` => exit 0.
+  - `.\.venv\Scripts\python.exe -m ruff check backend scripts` => `All checks passed!`.
+  - `.\.venv\Scripts\python.exe scripts/check_repo.py` => `Integrity PASS: 11 scenes, 182 requirements, assets and agent docs`.
+  - `.\.venv\Scripts\python.exe -m pytest -p no:cacheprovider --basetemp=".venv\pytest_tmp"` => **46 passed, 1 warning**.
+  - `D:\flutter\bin\flutter.bat analyze` (in `mobile/`) => `No issues found!`.
+  - `D:\flutter\bin\flutter.bat test -r expanded` (in `mobile/`) => **9 passed** (`All tests passed!`).
+  - `D:\flutter\bin\flutter.bat build apk --debug` (in `mobile/`) => `√ Built build\app\outputs\flutter-apk\app-debug.apk`.
+  - **Live Web E2E Browser QA (`http://127.0.0.1:8765/` & `/studio`):** 14/14 steps passed with 0 console errors (follow toggle, start story, passive-next, speed `1.5x`, choice `take-key` -> `s3`, What-If fork -> `s1`, Analytics Opt-Out, content report submission, `/studio` valid + cyclic graph validation, `/studio` 2-candidate TTS benchmark).
+  - **Live Android 15 Emulator E2E QA (`emulator-5554` against `http://10.0.2.2:8765`):** Verified cross-platform library follow sync (`Đang theo dõi`), continue-listening resume to `s3` at saved seek position, signed offline lease creation (`POST /api/v1/downloads/leases 201`), content report submission (`POST /api/v1/reports 201`), passive-next progression (`s3 -> s5`, `GET /api/v1/audio/s5.mp3 200`), non-destructive What-If fork back to `s3` triggering offline lease server revalidation (`GET /api/v1/downloads/leases/.../validate 200`) and signed private media delivery (`GET /api/v1/media/demo-audio-s3?token=... 200`, `108,921` bytes), plus analytics opt-out suppression verified directly in SQLite (`3` runs, `7` events, `1` offline lease, `2` media delivery logs, `1` library follow, `1` privacy opt-out, `2` content reports, `3` telemetry events).
+- **Tests NOT RUN and why:** Native iOS build/Simulator (requires macOS/Xcode); live paid cloud AI/TTS & live IAP billing (disabled/blocked).
+- **Task state and next exact action:** `T010B` DONE on `main`. Next roadmap milestone `T011` (`In-app purchase, entitlement and creator royalties`) remains `BLOCKED` pending owner decisions (`D001`–`D008`) and external legal/payment review.

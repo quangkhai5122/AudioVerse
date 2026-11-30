@@ -30,11 +30,20 @@ class AudioVerseApi {
     'X-Demo-Actor': 'demo-local',
   };
 
-  Future<dynamic> _request(String path, {Map<String, dynamic>? post}) async {
+  Future<dynamic> _request(
+    String path, {
+    Map<String, dynamic>? post,
+    Map<String, dynamic>? put,
+  }) async {
     final url = Uri.parse('$baseUrl$path');
-    final future = post == null
-        ? _client.get(url, headers: _headers)
-        : _client.post(url, headers: _headers, body: jsonEncode(post));
+    final Future<http.Response> future;
+    if (put != null) {
+      future = _client.put(url, headers: _headers, body: jsonEncode(put));
+    } else if (post != null) {
+      future = _client.post(url, headers: _headers, body: jsonEncode(post));
+    } else {
+      future = _client.get(url, headers: _headers);
+    }
     final response = await future.timeout(timeout);
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw ApiException(
@@ -118,6 +127,93 @@ class AudioVerseApi {
             as Map<String, dynamic>;
     return (data['valid'] as bool?) ?? false;
   }
+
+  Future<Set<String>> followedWorkIds() async {
+    final data = await _request('/api/v1/me/library') as List<dynamic>;
+    return data
+        .map((e) => (e as Map<String, dynamic>)['work_id'] as String)
+        .toSet();
+  }
+
+  Future<bool> setWorkFollow(String workId, {required bool followed}) async {
+    final data =
+        await _request(
+              '/api/v1/me/library/$workId',
+              post: {'followed': followed},
+            )
+            as Map<String, dynamic>;
+    return (data['followed'] as bool?) ?? followed;
+  }
+
+  Future<StoryRun> passiveNext(StoryRun run, String idempotencyKey) async =>
+      StoryRun.fromJson(
+        await _request(
+              '/api/v1/runs/${run.id}/passive-next',
+              post: {
+                'expected_version': run.version,
+                'idempotency_key': idempotencyKey,
+              },
+            )
+            as Map<String, dynamic>,
+      );
+
+  Future<StoryRun> forkRun(
+    String runId, {
+    required int targetVersion,
+  }) async => StoryRun.fromJson(
+    await _request(
+          '/api/v1/runs/$runId/fork',
+          post: {'target_version': targetVersion},
+        )
+        as Map<String, dynamic>,
+  );
+
+  Future<bool> setAnalyticsOptOut(bool optOut) async {
+    final data =
+        await _request(
+              '/api/v1/me/privacy/analytics',
+              put: {'analytics_opt_out': optOut},
+            )
+            as Map<String, dynamic>;
+    return (data['analytics_opt_out'] as bool?) ?? optOut;
+  }
+
+  Future<void> recordTelemetryEvent(
+    String eventType, {
+    String? workId,
+    String? editionId,
+    String? sceneId,
+  }) async {
+    await _request(
+      '/api/v1/telemetry/events',
+      post: {
+        'event_type': eventType,
+        'platform': 'android',
+        'app_version': '0.1.0',
+        'work_id': ?workId,
+        'edition_id': ?editionId,
+        'scene_id': ?sceneId,
+      },
+    );
+  }
+
+  Future<ContentReportReceipt> submitContentReport({
+    required String workId,
+    String? editionId,
+    required String category,
+    required String reason,
+  }) async => ContentReportReceipt.fromJson(
+    await _request(
+          '/api/v1/reports',
+          post: {
+            'work_id': workId,
+            'edition_id': ?editionId,
+            'category': category,
+            'reason': reason,
+          },
+        )
+        as Map<String, dynamic>,
+  );
 
   String sceneAudioUrl(String sceneId) => '$baseUrl/api/v1/audio/$sceneId.mp3';
 

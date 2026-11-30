@@ -1581,7 +1581,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/web/{name}", include_in_schema=False)
     def assets(name: str):
         # Strictly allowlisted immutable paths; no generic static directory exposure.
-        if name not in {"app.js", "style.css"}:
+        if name not in {"app.js", "studio.js", "style.css"}:
             raise HTTPException(404, "Asset not found")
         file = cfg.web_path / name
         return FileResponse(

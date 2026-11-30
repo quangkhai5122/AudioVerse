@@ -7,22 +7,52 @@
   <link rel="stylesheet" href="/web/style.css">
 </head>
 <body>
-  <main class="container">
-    <header>
-      <h1>AudioVerse Content Studio</h1>
-      <p>Cổng biên tập, kiểm định bản quyền hai lớp (maker-checker) và kiểm duyệt an toàn nội dung (chỉ chạy localhost).</p>
+  <div class="shell">
+    <header class="top">
+      <div class="brand"><span class="mark">◉</span><span>Audio<span class="accent">Verse</span> Studio</span></div>
+      <div class="top-actions">
+        <a class="tag link-tag" href="/">← TRÌNH PHÁT DEMO</a>
+        <a class="tag link-tag" href="/docs" target="_blank" rel="noopener">OPENAPI DOCS</a>
+      </div>
     </header>
-    <section class="card">
-      <h2>Quy trình xuất bản bắt buộc</h2>
-      <ol>
-        <li><strong>Tạo tác phẩm &amp; bản nháp (Creator):</strong> <code>POST /api/v1/studio/works</code> &amp; <code>POST /api/v1/studio/works/{work_id}/editions</code> (kiểm tra đồ thị nhánh, world bible, kết cục).</li>
-        <li><strong>Tải âm thanh cách ly (Quarantine):</strong> <code>POST /api/v1/studio/uploads</code> (kiểm tra định dạng, hạn mức, SHA-256, mã độc và Audio QC; không phát công khai).</li>
-        <li><strong>Nộp bằng chứng bản quyền:</strong> <code>POST /api/v1/studio/editions/{edition_id}/submit-review</code>.</li>
-        <li><strong>Phê duyệt độc lập (Rights Officer / Legal Reviewer):</strong> <code>POST /api/v1/studio/editions/{edition_id}/review-rights</code> &amp; <code>review-moderation</code> (chặn tuyệt đối creator tự duyệt).</li>
-        <li><strong>Xuất bản / Hẹn giờ / Rollback:</strong> <code>POST /api/v1/studio/editions/{edition_id}/publish</code> &amp; <code>rollback</code>.</li>
-      </ol>
-      <p><a href="/">← Quay lại trải nghiệm nghe thử</a> · <a href="/docs">Mở tài liệu OpenAPI (/docs)</a></p>
-    </section>
-  </main>
+    <main>
+      <section class="hero">
+        <p class="eyebrow">R2 CONTENT STUDIO · MAKER-CHECKER &amp; QA</p>
+        <h1>Biên tập &amp; <em>Kiểm định bản quyền</em></h1>
+        <p class="lead">Cổng kiểm tra đồ thị nhánh, so sánh ứng viên TTS tiếng Việt và quy trình xuất bản hai lớp (chặn creator tự phê duyệt, chỉ chạy localhost).</p>
+      </section>
+      <section class="studio-grid">
+        <div class="studio-card">
+          <h2>1. Kiểm tra đồ thị nhánh (T009)</h2>
+          <p class="small">Phát hiện đích treo, cảnh không thể đi tới, vòng lặp vô hạn không kết cục và điều kiện khóa bất khả thi.</p>
+          <div class="buttons">
+            <button id="validate-valid-btn" class="primary" type="button">Kiểm tra mẫu hợp lệ</button>
+            <button id="validate-cycle-btn" class="secondary" type="button">Kiểm tra mẫu vòng lặp lỗi</button>
+          </div>
+          <pre id="graph-output" class="studio-output">Chưa chạy kiểm tra đồ thị.</pre>
+        </div>
+        <div class="studio-card">
+          <h2>2. Benchmark ứng viên TTS tiếng Việt (T007)</h2>
+          <p class="small">Đo độ trễ âm thanh đầu tiên (p50/p95), số ký tự và chi phí ước tính/giờ (mô phỏng cục bộ, không tốn phí API).</p>
+          <div class="buttons">
+            <button id="run-tts-bench-btn" class="primary" type="button">Chạy Benchmark TTS</button>
+          </div>
+          <pre id="tts-output" class="studio-output">Chưa chạy benchmark TTS.</pre>
+        </div>
+      </section>
+      <section class="studio-card">
+        <h2>3. Quy trình xuất bản Maker-Checker bắt buộc (T008)</h2>
+        <ol class="timeline">
+          <li><strong>Tạo tác phẩm &amp; bản nháp (Creator):</strong> <code>POST /api/v1/studio/works</code> &amp; <code>POST /api/v1/studio/works/{work_id}/editions</code>.</li>
+          <li><strong>Tải âm thanh cách ly (Quarantine):</strong> <code>POST /api/v1/studio/uploads</code> (kiểm tra dung lượng, mã độc, SHA-256, Audio QC).</li>
+          <li><strong>Nộp bằng chứng bản quyền:</strong> <code>POST /api/v1/studio/editions/{edition_id}/submit-review</code>.</li>
+          <li><strong>Phê duyệt độc lập (Rights Officer / Legal Reviewer):</strong> <code>review-rights</code> &amp; <code>review-moderation</code> (chặn tuyệt đối tự duyệt).</li>
+          <li><strong>Xuất bản / Hẹn giờ / Rollback:</strong> <code>publish</code> &amp; <code>rollback</code> bảo toàn các phiên nghe đã ghim ấn bản cũ.</li>
+        </ol>
+      </section>
+    </main>
+    <footer>AudioVerse Content Studio · Localhost R2 QA · <a href="/">Trình phát</a> · <a href="/docs" target="_blank" rel="noopener">API Docs</a></footer>
+  </div>
+  <script src="/web/studio.js" defer></script>
 </body>
 </html>

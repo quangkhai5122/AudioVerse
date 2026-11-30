@@ -365,6 +365,175 @@ class _StoryScreenState extends State<StoryScreen>
     }
   }
 
+  Future<void> _passiveNext() async {
+    final currentRun = _run;
+    if (_busy || currentRun == null || currentRun.scene.ending) {
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final idemKey = _keyForChoice(currentRun, '__passive_next__');
+    try {
+      final nextRun = await _api.passiveNext(currentRun, idemKey);
+      _clearPendingChoice();
+      await _applyRunAndLoadAudio(
+        nextRun,
+        noticeMessage: 'Đã chuyển tiếp theo tuyến nghe thụ động mặc định.',
+      );
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = 'Không thể chuyển tuyến mặc định: $e';
+          _busy = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _forkAtVersion(int targetVersion) async {
+    final currentRun = _run;
+    if (_busy || currentRun == null) {
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+      _clearPendingChoice();
+    });
+    try {
+      final forked = await _api.forkRun(
+        currentRun.id,
+        targetVersion: targetVersion,
+      );
+      await _applyRunAndLoadAudio(
+        forked,
+        noticeMessage:
+            'Đã tạo nhánh thử (What-If) mới từ phiên bản $targetVersion; phiên gốc vẫn giữ nguyên.',
+      );
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = 'Không thể tạo nhánh thử What-If: $e';
+          _busy = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _openForkDialog() async {
+    final run = _run;
+    if (run == null || run.version <= 0) {
+      return;
+    }
+    final chosen = await showDialog<int>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const Text('Thử nhánh khác (What-If)'),
+        children: [
+          for (var v = run.version - 1; v >= 0; v--)
+            SimpleDialogOption(
+              onPressed: () => Navigator.of(ctx).pop(v),
+              child: Text('Tách nhánh mới từ phiên bản $v'),
+            ),
+        ],
+      ),
+    );
+    if (chosen != null) {
+      await _forkAtVersion(chosen);
+    }
+  }
+
+  Future<void> _openReportDialog() async {
+    final run = _run;
+    String selectedCategory = 'audio_broken';
+    final reasonController = TextEditingController(
+      text: 'Âm thanh bị gián đoạn hoặc chưa khớp lời thoại.',
+    );
+    final submitted = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('Báo cáo nội dung / âm thanh'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<String>(
+                initialValue: selectedCategory,
+                items: const [
+                  DropdownMenuItem(
+                    value: 'audio_broken',
+                    child: Text('Âm thanh lỗi / không phát'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'rights_claim',
+                    child: Text('Vấn đề bản quyền'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'unsafe_content',
+                    child: Text('Nội dung không phù hợp'),
+                  ),
+                  DropdownMenuItem(value: 'other', child: Text('Khác')),
+                ],
+                onChanged: (v) {
+                  if (v != null) {
+                    setDialogState(() {
+                      selectedCategory = v;
+                    });
+                  }
+                },
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: reasonController,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  labelText: 'Mô tả chi tiết',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Hủy'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text('Gửi báo cáo'),
+            ),
+          ],
+        ),
+      ),
+    );
+    final reason = reasonController.text.trim();
+    reasonController.dispose();
+    if (submitted != true || reason.length < 5) {
+      return;
+    }
+    try {
+      final receipt = await _api.submitContentReport(
+        workId: widget.story.id,
+        editionId: run?.editionId,
+        category: selectedCategory,
+        reason: reason,
+      );
+      if (mounted) {
+        setState(() {
+          _error = 'Đã ghi nhận báo cáo (${receipt.reportId}). Cảm ơn phản hồi của bạn.';
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = 'Không gửi được báo cáo: $e';
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final run = _run;
@@ -376,6 +545,13 @@ class _StoryScreenState extends State<StoryScreen>
       appBar: AppBar(
         title: Text(widget.story.title),
         backgroundColor: Colors.transparent,
+        actions: [
+          IconButton(
+            tooltip: 'Báo cáo nội dung',
+            icon: const Icon(Icons.flag_outlined),
+            onPressed: _openReportDialog,
+          ),
+        ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -391,6 +567,16 @@ class _StoryScreenState extends State<StoryScreen>
                 letterSpacing: 1,
               ),
             ),
+            if (run != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  run.parentRunId != null
+                      ? 'Ấn bản ${run.editionId} · Phiên bản ${run.version} · Nhánh What-If từ v${run.forkedFromVersion}'
+                      : 'Ấn bản ${run.editionId} · Phiên bản ${run.version}',
+                  style: const TextStyle(fontSize: 11, color: Color(0xFF67D8C4)),
+                ),
+              ),
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
@@ -560,6 +746,25 @@ class _StoryScreenState extends State<StoryScreen>
                     ],
                   ),
                 ),
+              ),
+              const SizedBox(height: 14),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  if (!run.scene.ending)
+                    FilledButton.tonalIcon(
+                      onPressed: _busy ? null : _passiveNext,
+                      icon: const Icon(Icons.auto_mode, size: 18),
+                      label: const Text('Nghe thụ động (Mặc định)'),
+                    ),
+                  if (run.version > 0)
+                    OutlinedButton.icon(
+                      onPressed: _busy ? null : _openForkDialog,
+                      icon: const Icon(Icons.call_split, size: 18),
+                      label: const Text('Thử nhánh khác (What-If)'),
+                    ),
+                ],
               ),
               const SizedBox(height: 14),
               if (!run.scene.ending)
