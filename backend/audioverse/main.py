@@ -101,6 +101,14 @@ from audioverse.tts import (
     resolve_prerendered_clip,
     validate_voice_clone_sample,
 )
+from audioverse.versioning import (
+    VersioningError,
+    apply_passive_next,
+    fork_run_at_version,
+    list_work_editions,
+    migrate_run_edition,
+    validate_branching_graph,
+)
 
 
 class NewRun(BaseModel):
@@ -282,6 +290,28 @@ class ContentReportBody(BaseModel):
     reason: str = Field(min_length=5, max_length=1000)
 
 
+class ValidateGraphBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    story: dict
+
+
+class PassiveNextBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    expected_version: int = Field(ge=0)
+    idempotency_key: str = Field(min_length=8, max_length=128, pattern=r"^[A-Za-z0-9_-]+$")
+
+
+class ForkRunBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    target_version: int = Field(ge=0)
+
+
+class MigrateEditionBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    target_edition_id: str = Field(min_length=3, max_length=128)
+    scene_mapping: dict[str, str] = Field(default_factory=dict)
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     cfg = settings or Settings.from_env()
     if cfg.env != "demo":
@@ -380,6 +410,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if story_id != story["id"]:
             raise HTTPException(404, "Work not found")
         return catalog()[0]
+
+    @app.get("/api/v1/works/{story_id}/editions")
+    def work_editions(story_id: str):
+        editions = list_work_editions(cfg.db_path, story_id)
+        if not editions and story_id != story["id"]:
+            raise HTTPException(404, "Work not found")
+        return editions
 
     @app.get("/api/v1/works/{story_id}/rights")
     def work_rights(story_id: str):
@@ -805,6 +842,104 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(404, "Run not found") from None
         except TamperDetectedError as exc:
             raise HTTPException(409, str(exc)) from None
+
+    # --- Story Versioning, Graph Validator, Passive Default & Run Forks (T009) ---
+
+    @app.post("/api/v1/studio/validate-graph")
+    def studio_validate_graph(body: ValidateGraphBody):
+        try:
+            rep = validate_branching_graph(body.story)
+        except VersioningError as exc:
+            raise HTTPException(
+                exc.status_code, {"code": exc.code, "message": exc.message, "details": exc.details}
+            ) from None
+        return {
+            "valid": rep.valid,
+            "graph_schema_version": rep.graph_schema_version,
+            "scene_count": rep.scene_count,
+            "reachable_scenes": list(rep.reachable_scenes),
+            "unreachable_scenes": list(rep.unreachable_scenes),
+            "endings": list(rep.endings),
+            "dead_end_cycles": list(rep.dead_end_cycles),
+            "unsatisfiable_choices": list(rep.unsatisfiable_choices),
+            "meaningful_consequence_edges": rep.meaningful_consequence_edges,
+            "passive_default_path": list(rep.passive_default_path),
+            "errors": list(rep.errors),
+        }
+
+    @app.post("/api/v1/runs/{run_id}/passive-next")
+    def run_passive_next(
+        run_id: str,
+        body: PassiveNextBody,
+        authorization: Annotated[str | None, Header()] = None,
+        x_demo_actor: Annotated[str, Header()] = "demo-local",
+    ):
+        principal = resolve_principal(authorization, x_demo_actor)
+        enforce_right("derivative")
+        try:
+            return apply_passive_next(
+                cfg.db_path,
+                story,
+                principal.actor_id,
+                run_id,
+                expected_version=body.expected_version,
+                idempotency_key=body.idempotency_key,
+            )
+        except RunNotFound:
+            raise HTTPException(404, "Run not found") from None
+        except (VersionConflict, ReplayConflict) as exc:
+            raise HTTPException(409, str(exc)) from None
+        except VersioningError as exc:
+            raise HTTPException(
+                exc.status_code, {"code": exc.code, "message": exc.message}
+            ) from None
+
+    @app.post("/api/v1/runs/{run_id}/fork", status_code=201)
+    def run_fork(
+        run_id: str,
+        body: ForkRunBody,
+        authorization: Annotated[str | None, Header()] = None,
+        x_demo_actor: Annotated[str, Header()] = "demo-local",
+    ):
+        principal = resolve_principal(authorization, x_demo_actor)
+        enforce_right("derivative")
+        try:
+            return fork_run_at_version(
+                cfg.db_path,
+                story,
+                principal.actor_id,
+                run_id,
+                target_version=body.target_version,
+            )
+        except RunNotFound:
+            raise HTTPException(404, "Run not found") from None
+        except VersioningError as exc:
+            raise HTTPException(
+                exc.status_code, {"code": exc.code, "message": exc.message}
+            ) from None
+
+    @app.post("/api/v1/runs/{run_id}/migrate-edition")
+    def run_migrate_edition(
+        run_id: str,
+        body: MigrateEditionBody,
+        authorization: Annotated[str | None, Header()] = None,
+        x_demo_actor: Annotated[str, Header()] = "demo-local",
+    ):
+        principal = resolve_principal(authorization, x_demo_actor)
+        try:
+            return migrate_run_edition(
+                cfg.db_path,
+                principal.actor_id,
+                run_id,
+                target_edition_id=body.target_edition_id,
+                scene_mapping=body.scene_mapping,
+            )
+        except RunNotFound:
+            raise HTTPException(404, "Run not found") from None
+        except VersioningError as exc:
+            raise HTTPException(
+                exc.status_code, {"code": exc.code, "message": exc.message}
+            ) from None
 
     # --- Narrative AI Provider Gateway & Non-Canonical Drafts (T006) ---
 

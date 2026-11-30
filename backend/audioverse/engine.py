@@ -37,16 +37,31 @@ def transition(story: dict[str, Any], scene_id: str, choice_id: str,
     return Transition(target=match["target"], flags=new_flags, choice_id=choice_id)
 
 
+def default_choice_id(
+    story: dict[str, Any], scene_id: str, flags: dict[str, bool]
+) -> str | None:
+    """Resolve passive authored default choice for hands-free listening (`INT-09`)."""
+    opts = options(story, scene_id, flags)
+    if not opts:
+        return None
+    explicit = story["scenes"][scene_id].get("default_choice_id")
+    if explicit and any(o["id"] == explicit for o in opts):
+        return str(explicit)
+    return str(opts[0]["id"])
+
+
 def visible_scene(story: dict[str, Any], scene_id: str,
                   flags: dict[str, bool]) -> dict[str, Any]:
     scene = story["scenes"][scene_id]
     annotations = [p["text"] for p in scene.get("conditional_notes", [])
                    if all(flags.get(x, False) for x in p.get("requires", []))]
+    opts = options(story, scene_id, flags)
     return {
         "id": scene_id,
         "title": scene["title"],
         "text": scene["text"],
         "memory_notes": annotations,
-        "choices": options(story, scene_id, flags),
+        "choices": opts,
+        "default_choice_id": default_choice_id(story, scene_id, flags),
         "ending": len(scene.get("choices", [])) == 0,
     }

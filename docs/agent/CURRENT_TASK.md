@@ -1,25 +1,25 @@
 # CURRENT_TASK — one next engineering packet
 
-**Next:** T009 — Story state versioning, branching editor & migrations
+**Next:** T010 — Analytics, cost ledger, provider circuit breaker
 **Implementation:** READY, not started
-**Previous:** T008 — Authoring CMS and content publishing gate DONE on `main`
+**Previous:** T009 — Story state versioning, branching editor & migrations DONE on `main`
 **Authorization:** ordinary local development/commit/push on `main` is pre-authorized; deployment/store/content publication/paid inference is not.
 
 ## Exact next commands (PowerShell, repository root)
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -p no:cacheprovider --basetemp=".venv\pytest_tmp"; Remove-Item -Recurse -Force ".venv\pytest_tmp" -ErrorAction SilentlyContinue
-.\.venv\Scripts\python.exe scripts/check_repo.py
+.\.venv\Scripts\python.exe scripts/cost_model.py
 ```
 
-Read `AGENTS.md`, `docs/agent/PROJECT_STATE.md`, `docs/agent/BACKLOG.md`, latest `docs/agent/SESSION_LOG.md`, `docs/tasks/T009_CONTENT_VERSIONING.md`, `docs/engineering/DATA_MODEL.md`, and `docs/engineering/NARRATIVE_ENGINE.md` before editing.
+Read `AGENTS.md`, `docs/agent/PROJECT_STATE.md`, `docs/agent/BACKLOG.md`, latest `docs/agent/SESSION_LOG.md`, `docs/tasks/T010_TELEMETRY_COSTS.md`, and `docs/engineering/OBSERVABILITY.md` before editing.
 
-## Objective & Scope for T009
-- Introduce explicit immutable edition schema versioning (`graph_schema_version`, `event_schema_version`), deep branching graph validator (detecting dangling targets, unreachable nodes, terminal-less cycles/deadlocks, unsatisfied flag preconditions, and meaningful branch impact checks `INT-11`), passive authored default choice support (`INT-09`), explicit run migration between compatible editions, versioned non-destructive run rewind/fork (`INT-13`, `INT-17`), and separate fixed vs interactive edition metadata (`CAT-03`).
+## Objective & Scope for T010
+- Implement privacy-aware event taxonomy with explicit opt-out & PII/story-text redaction (`OPS-01`, `OPS-05`, `LIB-07`, `OBSERVABILITY.md`), atomic AI token/character cost ledger with idempotent debits and per-user/global spend caps (`OPS-04`, `BIL-07`, `BIL-08`), provider latency/error dashboard & contradiction-rate telemetry (`OPS-02`, `OPS-03`), provider circuit breaker & remote generation kill switch (`OPS-07`), and overspend / error-rate alert detection (`OPS-08`).
 
 ## Acceptance criteria
-- [ ] Existing runs resolve their pinned old edition after a new edition is published, and deterministic replay hashes match.
-- [ ] Graph validator rejects dangling targets, unreachable scenes, cycles with no escape to an ending, and unsatisfiable `requires` flags.
-- [ ] Non-destructive run rewind/fork (`what-if`) produces a new run at target version without mutating prior event history (`INT-13`, `INT-17`), and passive default choices work (`INT-09`).
-- [ ] Relevant `CAT-03`, `INT-09`, `INT-11`, `INT-13`, `INT-17` requirement statuses updated in `docs/product/requirements.psv` and regenerated in `docs/product/FUNCTIONAL_SPEC.md`.
+- [ ] Run and actor AI costs are calculated from captured billable units (tokens + TTS characters) with atomic idempotent ledger debits (`BIL-07`, `OPS-04`).
+- [ ] Per-user and global cost ceilings deny excess jobs atomically (`BIL-08`), and remote generation kill switch (`OPS-07`) / circuit breaker immediately halt failing providers.
+- [ ] Analytics opt-out (`analytics_opt_out=True`) suppresses telemetry recording cleanly, and raw story text/PII is never stored in telemetry events.
+- [ ] Relevant `OPS-*` and `BIL-07`/`BIL-08` requirement statuses updated in `docs/product/requirements.psv` and regenerated in `docs/product/FUNCTIONAL_SPEC.md`.
 - [ ] Backend tests, repository check, Ruff, and Flutter `analyze`/`test` remain green; commit and push directly to `origin/main`.

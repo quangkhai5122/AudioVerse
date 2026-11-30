@@ -1,12 +1,16 @@
 # PROJECT_STATE — Canonical project memory
 
-**Updated:** 2026-12-01 | **Stage:** R2 in progress (`T000`–`T008` DONE; `T009` Story state versioning & graph validator next) | **Task completed:** T008 Authoring CMS and content publishing gate
+**Updated:** 2026-12-01 | **Stage:** R2 in progress (`T000`–`T009` DONE; `T010` Telemetry, cost ledger & circuit breaker next) | **Task completed:** T009 Story state versioning, branching editor & migrations
 
-Evidence: [ONBOARDING_AUDIT_20261117.md](ONBOARDING_AUDIT_20261117.md), [T001_FLUTTER_BOOTSTRAP.md](../tasks/T001_FLUTTER_BOOTSTRAP.md), [T002_RIGHTS_PROVENANCE.md](../tasks/T002_RIGHTS_PROVENANCE.md), [T003_AUTH_POSTGRES.md](../tasks/T003_AUTH_POSTGRES.md), [T004_SECURE_MEDIA.md](../tasks/T004_SECURE_MEDIA.md), [T005_PLAYER_LIFECYCLE.md](../tasks/T005_PLAYER_LIFECYCLE.md), [T006_NARRATIVE_ADAPTERS.md](../tasks/T006_NARRATIVE_ADAPTERS.md), [T007_TTS_ADAPTERS.md](../tasks/T007_TTS_ADAPTERS.md), [T008_CREATOR_CMS.md](../tasks/T008_CREATOR_CMS.md), and [SESSION_LOG.md](SESSION_LOG.md).
+Evidence: [ONBOARDING_AUDIT_20261117.md](ONBOARDING_AUDIT_20261117.md), [T001_FLUTTER_BOOTSTRAP.md](../tasks/T001_FLUTTER_BOOTSTRAP.md), [T002_RIGHTS_PROVENANCE.md](../tasks/T002_RIGHTS_PROVENANCE.md), [T003_AUTH_POSTGRES.md](../tasks/T003_AUTH_POSTGRES.md), [T004_SECURE_MEDIA.md](../tasks/T004_SECURE_MEDIA.md), [T005_PLAYER_LIFECYCLE.md](../tasks/T005_PLAYER_LIFECYCLE.md), [T006_NARRATIVE_ADAPTERS.md](../tasks/T006_NARRATIVE_ADAPTERS.md), [T007_TTS_ADAPTERS.md](../tasks/T007_TTS_ADAPTERS.md), [T008_CREATOR_CMS.md](../tasks/T008_CREATOR_CMS.md), [T009_CONTENT_VERSIONING.md](../tasks/T009_CONTENT_VERSIONING.md), and [SESSION_LOG.md](SESSION_LOG.md).
 
 ## DONE — verified locally, not production acceptance
-- FastAPI catalog/work/rights/auth/me/admin/playback/downloads/media/run/choice/progress/history/restore/narrative-draft/tts/studio API and loopback HTTP/static delivery.
+- FastAPI catalog/work/rights/auth/me/admin/playback/downloads/media/run/choice/progress/history/restore/passive-next/fork/migrate-edition/narrative-draft/tts/studio API and loopback HTTP/static delivery.
 - Original demo graph: 11 scenes, all authored branches reachable, exactly 3 reachable endings.
+- **T009 Story State Versioning, Branching Editor Validator & Run Forks (`backend/audioverse/versioning.py`, `backend/audioverse/engine.py`, `backend/audioverse/migrations.py`, `backend/audioverse/main.py`):**
+  - Migration `008_edition_schema_versions_and_run_forks` (`graph_schema_version`, `edition_mode`, `ai_derivative_allowed` on `editions`; `parent_run_id`, `forked_from_version` on `runs`; `event_schema_version` on `events`; `run_edition_migrations` table).
+  - Deep state-space graph validator (`validate_branching_graph`, `POST /api/v1/studio/validate-graph`) rejecting dangling targets, unreachable scenes, terminal-less cycles/deadlocks, and unsatisfiable preconditions, while reporting meaningful consequence edges (`INT-11`) and passive default routes.
+  - Distinct fixed vs interactive editions (`CAT-03`, `GET /api/v1/works/{story_id}/editions`), hands-free passive authored default progression (`INT-09`, `POST /api/v1/runs/{run_id}/passive-next`), non-destructive run rewind/what-if forks (`INT-13`, `INT-17`, `POST /api/v1/runs/{run_id}/fork`), and explicit compatible run edition migrations (`POST /api/v1/runs/{run_id}/migrate-edition`).
 - **T008 Authoring CMS, Quarantined Upload & Maker-Checker Publishing Gate (`backend/audioverse/cms.py`, `backend/audioverse/migrations.py`, `web/studio.html`, `backend/audioverse/main.py`):**
   - Migration `007_cms_studio_and_publishing_gates` (`cms_invitations`, `cms_works`, `cms_editions`, append-only `cms_publish_audit` with DB immutability triggers, `content_reports`).
   - Role invitations (`CMS-01`, `CMS-12`), draft work/edition/world-bible versioning & graph reachability validation (`CMS-02`–`CMS-04`), secure quarantined audio+transcript upload with size quota, malware signature filter & Audio QC (`CMS-05`, `CMS-06`), maker-checker rights & age moderation reviews strictly blocking creator/staff self-approval (`CMS-07`, `SEC-15`), scheduled release & unpublish (`CMS-08`, `CAT-09`), immutable edition rollback (`CMS-09`), owner-only creator dashboard (`CMS-10`), and listener content reporting (`SEC-15`).
@@ -34,21 +38,20 @@ Evidence: [ONBOARDING_AUDIT_20261117.md](ONBOARDING_AUDIT_20261117.md), [T001_FL
 - **T001 Flutter Bootstrap & Android Emulator E2E Validation:**
   - Flutter `3.50.0` (Dart `3.14.0`) at `D:\flutter` and Android SDK (`platforms;android-35/36`, `build-tools;35.0.0/36.0.0`, `ndk;28.2.13676358`, `cmake;3.22.1`, `emulator` `37.2.13.0`, `platform-tools` `37.0.1`) at `D:\Android\Sdk`.
   - `flutter analyze` (**0 issues**), `flutter test` (**7/7 widget tests passed**), `flutter build apk --debug`, and live headless Android 15 (API 35) emulator E2E verification all passed.
-- Windows Python 3.13.9 isolated `.venv`: **43 backend tests passed, 1 Starlette/httpx deprecation warning**. Repository check: **11 scenes, 182 requirements**. Compilation, full configured Ruff, JavaScript syntax, and pip dependency consistency pass.
+- Windows Python 3.13.9 isolated `.venv`: **45 backend tests passed, 1 Starlette/httpx deprecation warning**. Repository check: **11 scenes, 182 requirements**. Compilation, full configured Ruff, JavaScript syntax, and pip dependency consistency pass.
 
 ## PARTIAL — code or limited checks, acceptance incomplete
 - Browser experience: HTML/JS/CSS and HTTP path verified (`/`, `/studio`), `A08` error-preservation and `409` refresh fixed in `web/app.js`, plus live browser verification of `http://127.0.0.1:8765/` and Flutter Web preview `http://127.0.0.1:8766/`.
 - Mobile iOS & physical device background media: `mobile/ios` wrapper generated, but iOS build/Simulator execution requires macOS/Xcode (unrun on Windows). Physical lockscreen/Bluetooth headset controls on real devices remain part of device release QA (`PLY-03`, `PLY-17`).
 
 ## PLANNED — not implemented
-- Story state versioning, branching editor validators, passive default routes & run rewind/migrations (`T009` next).
-- Analytics event taxonomy, AI cost ledger, provider circuit breaker & kill switch (`T010`).
-- Payments, store receipts/entitlements, royalty settlement, analytics and commercial operations (`T011`).
+- Analytics event taxonomy, AI cost ledger, atomic quota caps, provider circuit breaker & kill switch (`T010` next — final unblocked R2 task).
+- Payments, store receipts/entitlements, royalty settlement, external legal/compliance reviews and commercial operations (`T011`–`T014` BLOCKED).
 
 ## BLOCKED
 - iOS native compilation/Simulator validation: requires macOS + Xcode hardware environment.
 - Public/commercial launch (`T011`–`T014`): expert Vietnam classification/privacy review, documented per-asset rights/voice approval, security/auth/media foundation, mobile QA and store/payment gates remain unmet.
 
 ## Git / next task
-- Active branch: `main` (tracking `origin/main`), containing all verified `T000`–`T008` work.
-- Next: **T009 — Story state versioning, branching editor & migrations** (`READY`).
+- Active branch: `main` (tracking `origin/main`), containing all verified `T000`–`T009` work.
+- Next: **T010 — Analytics, cost ledger, provider circuit breaker** (`READY`).

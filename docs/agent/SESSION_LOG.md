@@ -234,3 +234,19 @@
   - `.\.venv\Scripts\python.exe -m compileall -q backend scripts` & `.\.venv\Scripts\python.exe -m ruff check backend scripts` => exit 0 / `All checks passed!`.
 - **Tests NOT RUN and why:** Native iOS build/Simulator (requires macOS/Xcode).
 - **Task state and next exact action:** `T008` DONE on `main`. Next task: **T009 — Story state versioning, branching editor & migrations** (`READY`).
+
+## 2026-12-01 01:12 +07 — T009 Story State Versioning, Branching Graph Validator & Run Forks
+- **Branch/commit baseline:** `main` at `a77912e82ca16f2c141485eec2f180a2801f5c31` (`origin/main`), clean working tree.
+- **Objective and exact files changed:**
+  - Updated `backend/audioverse/migrations.py` with Migration `008_edition_schema_versions_and_run_forks` (`graph_schema_version`, `edition_mode`, `ai_derivative_allowed` on `editions`; `parent_run_id`, `forked_from_version` on `runs`; `event_schema_version` on `events`; `run_edition_migrations`).
+  - Updated `backend/audioverse/engine.py` (`default_choice_id`, exposing `default_choice_id` in `visible_scene` for `INT-09`).
+  - Created `backend/audioverse/versioning.py` implementing state-space `validate_branching_graph` (detecting dangling targets, unreachable nodes, terminal-less cycles/deadlocks, unsatisfiable preconditions, meaningful consequence edges, and passive default route verification), fixed vs interactive edition registration (`CAT-03`), passive default progression (`INT-09`), non-destructive versioned run rewind/what-if forks (`INT-13`, `INT-17`), and explicit compatible run edition migration.
+  - Wired `/api/v1/works/{story_id}/editions`, `/api/v1/studio/validate-graph`, `/api/v1/runs/{run_id}/passive-next`, `/api/v1/runs/{run_id}/fork`, and `/api/v1/runs/{run_id}/migrate-edition` in `backend/audioverse/main.py`; added tests in `backend/tests/test_versioning.py`.
+  - Updated `CAT-03`, `INT-09`, `INT-11`, `INT-13`, and `INT-17` from `PLANNED` to `DEMO` in `docs/product/requirements.psv` and regenerated `docs/product/FUNCTIONAL_SPEC.md`. Updated `docs/engineering/API.md`, `docs/operations/TEST_STRATEGY.md`, `docs/tasks/T009_CONTENT_VERSIONING.md`, `docs/agent/PROJECT_STATE.md`, `docs/agent/CURRENT_TASK.md`, `docs/agent/BACKLOG.md`, `CHANGELOG.md`, and `SHA256SUMS.txt`.
+- **Decisions / ADR reference:** Implements ADR-001 (separate fixed vs interactive editions) and ADR-002 (immutable edition pinning + deterministic event replay + non-destructive what-if forks).
+- **Tests RUN:**
+  - `.\.venv\Scripts\python.exe -m pytest -p no:cacheprovider --basetemp=".venv\pytest_tmp"` => **45 passed, 1 warning**.
+  - `.\.venv\Scripts\python.exe scripts/check_repo.py` => `Integrity PASS: 11 scenes, 182 requirements, assets and agent docs`.
+  - `.\.venv\Scripts\python.exe -m compileall -q backend scripts` & `.\.venv\Scripts\python.exe -m ruff check backend scripts` => exit 0 / `All checks passed!`.
+- **Tests NOT RUN and why:** Native iOS build/Simulator (requires macOS/Xcode).
+- **Task state and next exact action:** `T009` DONE on `main`. Next task: **T010 — Analytics, cost ledger, provider circuit breaker** (`READY`).

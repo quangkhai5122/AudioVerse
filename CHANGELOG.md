@@ -1,5 +1,10 @@
 # Changelog
 
+## T009 story state versioning, branching graph validator & run forks — 2026-12-01
+- Added Migration `008_edition_schema_versions_and_run_forks` (`graph_schema_version`, `edition_mode`, `ai_derivative_allowed` on `editions`; `parent_run_id`, `forked_from_version` on `runs`; `event_schema_version` on `events`; `run_edition_migrations`).
+- Implemented state-space `validate_branching_graph` (rejecting dangling targets, unreachable nodes, terminal-less cycles/deadlocks, and unsatisfiable choices), fixed vs interactive edition metadata, hands-free passive authored default progression (`POST /api/v1/runs/{run_id}/passive-next`), non-destructive run rewind/what-if forks (`POST /api/v1/runs/{run_id}/fork`), and explicit compatible run edition migration (`POST /api/v1/runs/{run_id}/migrate-edition`) in `backend/audioverse/versioning.py` (`CAT-03`, `INT-09`, `INT-11`, `INT-13`, `INT-17`).
+- Expanded backend tests to 45 passing tests.
+
 ## T008 authoring CMS, quarantined upload & maker-checker publishing gate — 2026-12-01
 - Added Migration `007_cms_studio_and_publishing_gates` (`cms_invitations`, `cms_works`, `cms_editions`, append-only `cms_publish_audit` with DB immutability triggers, `content_reports`).
 - Implemented Content Studio APIs and workflow in `backend/audioverse/cms.py` and `web/studio.html`: RBAC role invitations, draft work/edition/world-bible versioning, graph reachability/ending validation, quarantined audio+transcript upload with quota/malware/QC checks, maker-checker rights and age moderation reviews blocking self-approval, future-scheduled publishing, unpublish, immutable edition rollback, owner-scoped creator dashboard, and listener reporting (`CMS-01`–`CMS-10`, `CMS-12`, `CAT-09`, `SEC-15`).

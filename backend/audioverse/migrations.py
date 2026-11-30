@@ -414,6 +414,30 @@ MIGRATIONS: tuple[Migration, ...] = (
         );
         """,
     ),
+    Migration(
+        version=8,
+        name="008_edition_schema_versions_and_run_forks",
+        up_sql="""
+        ALTER TABLE editions ADD COLUMN graph_schema_version INTEGER NOT NULL DEFAULT 1;
+        ALTER TABLE editions ADD COLUMN edition_mode TEXT NOT NULL DEFAULT 'interactive';
+        ALTER TABLE editions ADD COLUMN ai_derivative_allowed INTEGER NOT NULL DEFAULT 1;
+
+        ALTER TABLE runs ADD COLUMN parent_run_id TEXT;
+        ALTER TABLE runs ADD COLUMN forked_from_version INTEGER;
+
+        ALTER TABLE events ADD COLUMN event_schema_version INTEGER NOT NULL DEFAULT 1;
+
+        CREATE TABLE IF NOT EXISTS run_edition_migrations (
+            id TEXT PRIMARY KEY,
+            run_id TEXT NOT NULL REFERENCES runs(id),
+            from_edition_id TEXT NOT NULL,
+            to_edition_id TEXT NOT NULL,
+            scene_mapping_json TEXT NOT NULL DEFAULT '{}',
+            migrated_by TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+        """,
+    ),
 )
 
 

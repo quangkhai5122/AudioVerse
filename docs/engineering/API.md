@@ -10,6 +10,7 @@ Base `/api/v1`; JSON UTF-8; IDs opaque. Mutations require idempotency keys and o
 | GET | `/healthz` | none | 200 `{status:ok,environment:demo,ai:disabled,billing:disabled}` | Local only |
 | GET | `/api/v1/catalog` | none | 200 work list | Anonymous browse allowed (`ACC-01`); includes `edition_id`, `attribution`, `voice_label` |
 | GET | `/api/v1/works/{story_id}` | id | 200/404 | Public metadata + attribution |
+| GET | `/api/v1/works/{story_id}/editions` | id | 200 edition list; 404 | Lists fixed & interactive editions with `graph_schema_version` & `ai_derivative_allowed` (`CAT-03`) |
 | GET | `/api/v1/works/{story_id}/rights` | id | 200/404 | Public provenance summary (`RightsGrant` state, territories, languages, renewal alert, asset count) |
 | POST | `/api/v1/auth/register` | `{email,password,display_name,device_name}` | 201 `{user,session_id,access_token,refresh_token}` | Creates `listener` account & device session (`ACC-02`) |
 | POST | `/api/v1/auth/login` | `{email,password,device_name}` | 200 `{user,session_id,access_token,refresh_token}` or 401 | Scrypt verified login (`ACC-02`) |
@@ -26,6 +27,10 @@ Base `/api/v1`; JSON UTF-8; IDs opaque. Mutations require idempotency keys and o
 | POST | `/api/v1/runs/{run_id}/choices` | body below | 200 snapshot; 409 stale/reuse; 422 invalid; 401/403/404 | Commits chained `event_hash` & snapshot |
 | GET | `/api/v1/runs/{run_id}/events` | `Bearer` or demo header | 200 event list | Ordered, includes `event_hash` |
 | POST | `/api/v1/runs/{run_id}/restore` | `Bearer` or demo header | 200 restored snapshot; 409 tamper; 404 | Deterministic event replay & hash verification (`INT-18`) |
+| POST | `/api/v1/runs/{run_id}/passive-next` | `{expected_version,idempotency_key}` | 200 next scene; 409/422 | Applies passive authored default choice (`INT-09`) |
+| POST | `/api/v1/runs/{run_id}/fork` | `{target_version}` | 201 new forked run; 404/422 | Non-destructive versioned rewind / what-if fork (`INT-13`, `INT-17`) |
+| POST | `/api/v1/runs/{run_id}/migrate-edition` | `{target_edition_id,scene_mapping}` | 200 migrated run; 404/409 | Explicit compatible edition migration with audit; fails closed on mismatch |
+| POST | `/api/v1/studio/validate-graph` | `{story}` | 200 validation report; 422 | Rejects dangling targets, unreachable nodes, dead-end cycles & unsatisfiable choices (`INT-11`) |
 | POST | `/api/v1/runs/{run_id}/narrative-draft` | `{idempotency_key,user_intent,provider,territory,allowed_age_rating}` | 201 non-canonical draft + usage; 403/422/429/503 | Gated by `ai_enabled`, `derivative` rights, prompt-injection boundary, budget, schema/world validator & moderation (`NAR-02`–`NAR-12`, `SEC-05`) |
 | GET | `/api/v1/runs/{run_id}/narrative-drafts` | `Bearer` or demo header | 200 draft audit list; 404 | Owner-only non-canonical narrative draft & usage log (`NAR-08`) |
 | POST | `/api/v1/tts/synthesize` | `{work_id,scene_id,text,idempotency_key,locale,voice_id,speed,cache_scope,preferred_provider,max_cost_usd}` | 201 synthesis job + checksum/transcript/provenance; 403/422/503 | Enforces `tts` right, Vietnamese pronunciation dict, cost routing, failover, idempotency & rights-scoped cache (`TTS-02`–`TTS-12`, `LOC-02`) |

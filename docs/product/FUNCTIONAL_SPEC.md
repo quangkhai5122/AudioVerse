@@ -47,7 +47,7 @@ Priority P0 means critical to core architecture, not release-ready. P1 commercia
 |---|---|---|---|---|
 | `CAT-01` | P0 | DEMO | List demo work with metadata | GET catalog returns authored work without leaking media secrets |
 | `CAT-02` | P0 | DEMO | Work title synopsis genre and localization | GET work includes normalized public metadata |
-| `CAT-03` | P1 | PLANNED | Separate fixed and interactive editions | Edition includes distinct rights and AI permissions |
+| `CAT-03` | P1 | DEMO | Separate fixed and interactive editions | Edition includes distinct rights and AI permissions |
 | `CAT-04` | P1 | PLANNED | Search by title narrator and tag | Results match indexed content and access policy |
 | `CAT-05` | P1 | PLANNED | Content category and mood filters | Query returns only eligible published works |
 | `CAT-06` | P1 | PLANNED | Work page with episodes and duration | Metadata matches actual audio sequence |
@@ -105,15 +105,15 @@ Priority P0 means critical to core architecture, not release-ready. P1 commercia
 | `INT-06` | P0 | DEMO | Reject stale story run versions | Version conflict returns 409 without rewriting history |
 | `INT-07` | P0 | DEMO | Three sample endings with visible divergence | Author graph test reaches three distinct endings |
 | `INT-08` | P1 | DEMO | Run tied to immutable story edition version | Old run remains valid after new edition publication |
-| `INT-09` | P1 | PLANNED | Passive authored default at each decision | Listening can continue without mandatory prompts |
+| `INT-09` | P1 | DEMO | Passive authored default at each decision | Listening can continue without mandatory prompts |
 | `INT-10` | P1 | PLANNED | Open-text player actions with constrained intent | LLM output cannot bypass allowed action grammar |
-| `INT-11` | P1 | PLANNED | Meaningful choice consequences beyond text style | State changes are reflected in later gated scenes |
+| `INT-11` | P1 | DEMO | Meaningful choice consequences beyond text style | State changes are reflected in later gated scenes |
 | `INT-12` | P1 | DEMO | Run resume after app crash and device switch | Player returns exact committed scene and position |
-| `INT-13` | P1 | PLANNED | Versioned run rewind or restart | No accidental corruption of previous route |
+| `INT-13` | P1 | DEMO | Versioned run rewind or restart | No accidental corruption of previous route |
 | `INT-14` | P1 | PLANNED | Branch generation progress and cancellability | Cancelled jobs not billed twice |
 | `INT-15` | P2 | PLANNED | Share safe non-spoiler branch summary | Private run details not published without consent |
 | `INT-16` | P2 | PLANNED | Voice-command input for story choices | ASR privacy and safe disambiguation tested |
-| `INT-17` | P2 | PLANNED | Choice replay and what-if endings | Replay produces new run without changing past records |
+| `INT-17` | P2 | DEMO | Choice replay and what-if endings | Replay produces new run without changing past records |
 | `INT-18` | P1 | DEMO | Story state snapshot recovery | Deterministic replay yields identical state after restore |
 
 ## Narrative AI
