@@ -525,6 +525,46 @@ MIGRATIONS: tuple[Migration, ...] = (
         );
         """,
     ),
+    Migration(
+        version=10,
+        name="010_audiobook_divergences",
+        up_sql="""
+        CREATE TABLE IF NOT EXISTS audiobook_divergences (
+            id TEXT PRIMARY KEY,
+            idempotency_key TEXT NOT NULL,
+            actor_id TEXT NOT NULL,
+            work_id TEXT NOT NULL,
+            edition_id TEXT NOT NULL,
+            chapter_id TEXT NOT NULL,
+            pause_ms INTEGER NOT NULL DEFAULT 0,
+            parent_divergence_id TEXT,
+            user_prompt TEXT NOT NULL,
+            canon_context_digest TEXT NOT NULL,
+            canon_summary_json TEXT NOT NULL,
+            provider TEXT NOT NULL,
+            model_version TEXT NOT NULL,
+            scene_title TEXT NOT NULL,
+            what_if_premise TEXT NOT NULL,
+            canon_anchor TEXT NOT NULL,
+            narration_text TEXT NOT NULL,
+            characters_present_json TEXT NOT NULL DEFAULT '[]',
+            suggested_followups_json TEXT NOT NULL DEFAULT '[]',
+            transcript_segments_json TEXT NOT NULL DEFAULT '[]',
+            audio_filename TEXT NOT NULL,
+            audio_sha256 TEXT NOT NULL,
+            duration_ms INTEGER NOT NULL DEFAULT 0,
+            voice_mode TEXT NOT NULL DEFAULT 'fallback_tone_wav',
+            status TEXT NOT NULL DEFAULT 'validated',
+            fallback_reason TEXT,
+            input_tokens INTEGER NOT NULL DEFAULT 0,
+            output_tokens INTEGER NOT NULL DEFAULT 0,
+            estimated_usd REAL NOT NULL DEFAULT 0.0,
+            latency_ms INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(actor_id, idempotency_key)
+        );
+        """,
+    ),
 )
 
 

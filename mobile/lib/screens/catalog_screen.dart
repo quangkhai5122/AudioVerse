@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../models/story_models.dart';
 import '../services/api_client.dart';
 import '../services/scene_audio_controller.dart';
+import 'audiobook_screen.dart';
 import 'story_screen.dart';
 
 class CatalogScreen extends StatefulWidget {
@@ -221,15 +222,21 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       final voiceBadge = story.voiceLabel == 'synthetic_tts'
                           ? 'Giọng đọc AI (tổng hợp)'
                           : 'Giọng người kể bản quyền';
+                      final cardEyebrow = story.isAudiobook
+                          ? 'AUDIOBOOK · AI ĐỔI KỊCH BẢN (${story.chaptersCount} CHƯƠNG)'
+                          : 'AUDIOVERSE ORIGINAL';
                       return Card(
                         child: Padding(
                           padding: const EdgeInsets.all(16),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'AUDIOVERSE ORIGINAL',
-                                style: TextStyle(fontSize: 11, letterSpacing: 2),
+                              Text(
+                                cardEyebrow,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  letterSpacing: 2,
+                                ),
                               ),
                               const SizedBox(height: 12),
                               Text(
@@ -263,18 +270,34 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                 runSpacing: 8,
                                 children: [
                                   FilledButton.icon(
-                                    icon: const Icon(Icons.headphones),
-                                    label: const Text('Bắt đầu trải nghiệm'),
+                                    icon: Icon(
+                                      story.isAudiobook
+                                          ? Icons.auto_awesome
+                                          : Icons.headphones,
+                                    ),
+                                    label: Text(
+                                      story.isAudiobook
+                                          ? 'Nghe Audiobook & AI Đổi kịch bản'
+                                          : 'Bắt đầu trải nghiệm',
+                                    ),
                                     onPressed: () => Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (_) => StoryScreen(
-                                          story: story,
-                                          api: widget.api,
-                                          audioController: widget
-                                              .audioControllerBuilder
-                                              ?.call(),
-                                        ),
+                                        builder: (_) => story.isAudiobook
+                                            ? AudiobookScreen(
+                                                story: story,
+                                                api: widget.api,
+                                                audioController: widget
+                                                    .audioControllerBuilder
+                                                    ?.call(),
+                                              )
+                                            : StoryScreen(
+                                                story: story,
+                                                api: widget.api,
+                                                audioController: widget
+                                                    .audioControllerBuilder
+                                                    ?.call(),
+                                              ),
                                       ),
                                     ),
                                   ),

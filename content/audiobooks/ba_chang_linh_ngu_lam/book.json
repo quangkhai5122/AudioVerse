@@ -1,0 +1,324 @@
+{
+  "id": "ba-chang-linh-ngu-lam",
+  "edition_id": "ba-chang-linh-ngu-lam-ed1",
+  "license_id": "pd-adaptation-musketeers-2026",
+  "title": "Ba Chàng Lính Ngự Lâm (Trích đoạn: Chuỗi Kim Cương)",
+  "author": "Chuyển thể AudioVerse từ nguyên tác Alexandre Dumas (1844 · Phạm vi công cộng)",
+  "genre": "Phiêu lưu cổ điển / Audiobook + AI Đổi kịch bản",
+  "locale": "vi-VN",
+  "mode": "audiobook",
+  "supports_pause_diverge": true,
+  "description": "Nghe trọn vẹn 3 chương truyện có giọng đọc tiếng Việt đồng bộ phụ đề. Bất cứ lúc nào bạn cũng có thể dừng lại và nhập giả thuyết của riêng mình để AI rẽ nhánh kịch bản và đọc tiếp.",
+  "world_bible": {
+    "setting": "Nước Pháp thế kỷ XVII (năm 1625), giữa những âm mưu cung đình Paris tại điện Louvre, cảng Calais và hành trình vượt eo biển Manche sang Luân Đôn.",
+    "tone": "Hào hiệp, kịch tính, ngôn ngữ văn học tiếng Việt trang trọng pha nhịp điệu phiêu lưu dồn dập.",
+    "rules": [
+      "Mọi tình tiết rẽ nhánh chỉ được sử dụng dữ kiện đã xảy ra đến đúng thời điểm người nghe tạm dừng; tuyệt đối không tiết lộ trước sự kiện ở đoạn sau.",
+      "Tôn trọng tính cách các nhân vật lịch sử-văn học: D'Artagnan quả cảm mưu trí, ba chàng lính ngự lâm trung nghĩa, Hồng y Richelieu thâm trầm đầy quyền lực.",
+      "Nhánh AI tạo ra là dòng thời gian song song (Alternate Timeline), không bao giờ ghi đè nguyên tác audiobook gốc."
+    ],
+    "characters": [
+      {
+        "id": "narrator",
+        "name": "Người kể chuyện",
+        "role": "Giọng kể toàn tri dẫn dắt mạch truyện cổ điển",
+        "introduced_chapter": 1
+      },
+      {
+        "id": "dartagnan",
+        "name": "D'Artagnan",
+        "role": "Chàng thanh niên xứ Gascogne dũng cảm, khao khát trở thành lính ngự lâm",
+        "introduced_chapter": 1
+      },
+      {
+        "id": "athos",
+        "name": "Athos",
+        "role": "Người anh cả điềm tĩnh, quý tộc và sắc bén trong bộ ba lính ngự lâm",
+        "introduced_chapter": 1
+      },
+      {
+        "id": "porthos",
+        "name": "Porthos",
+        "role": "Chàng lính ngự lâm cao lớn, hào sảng và giàu sức mạnh",
+        "introduced_chapter": 1
+      },
+      {
+        "id": "aramis",
+        "name": "Aramis",
+        "role": "Chàng lính ngự lâm lịch thiệp, mưu lược và am hiểu chốn cung đình",
+        "introduced_chapter": 1
+      },
+      {
+        "id": "queen_anne",
+        "name": "Hoàng hậu Anne",
+        "role": "Hoàng hậu nước Pháp đang bị Hồng y Richelieu gài bẫy về chuỗi mười hai hạt kim cương",
+        "introduced_chapter": 1
+      },
+      {
+        "id": "king_louis",
+        "name": "Vua Louis XIII",
+        "role": "Quốc vương nước Pháp, đa nghi trước ảnh hưởng của Hồng y Richelieu",
+        "introduced_chapter": 1
+      },
+      {
+        "id": "richelieu",
+        "name": "Hồng y Richelieu",
+        "role": "Vị tể tướng đầy mưu mô muốn hạ uy tín Hoàng hậu trong đêm vũ hội điện Louvre",
+        "introduced_chapter": 1
+      },
+      {
+        "id": "constance",
+        "name": "Constance Bonacieux",
+        "role": "Cô hầu cận trung thành của Hoàng hậu, người trao mật lệnh cho D'Artagnan",
+        "introduced_chapter": 1
+      },
+      {
+        "id": "buckingham",
+        "name": "Công tước Buckingham",
+        "role": "Quý tộc nước Anh đang giữ chuỗi mười hai hạt kim cương của Hoàng hậu tại Luân Đôn",
+        "introduced_chapter": 1
+      },
+      {
+        "id": "milady",
+        "name": "Milady de Winter",
+        "role": "Nữ điệp viên sắc sảo phục vụ Hồng y Richelieu, đánh cắp hai hạt kim cương",
+        "introduced_chapter": 2
+      }
+    ]
+  },
+  "canon_facts": [
+    {
+      "id": "fact-ch1-brotherhood",
+      "chapter_index": 1,
+      "min_position_ms": 0,
+      "fact": "Năm 1625 tại Paris, D'Artagnan đã kết tình huynh đệ với ba chàng lính ngự lâm Athos, Porthos và Aramis."
+    },
+    {
+      "id": "fact-ch1-diamonds-gifted",
+      "chapter_index": 1,
+      "min_position_ms": 10770,
+      "fact": "Hoàng hậu Anne đã trao chuỗi mười hai hạt kim cương do Vua Louis XIII ban tặng cho Công tước Buckingham làm kỷ vật."
+    },
+    {
+      "id": "fact-ch1-richelieu-trap",
+      "chapter_index": 1,
+      "min_position_ms": 20285,
+      "fact": "Hồng y Richelieu xúi Vua Louis XIII yêu cầu Hoàng hậu đeo đủ mười hai hạt kim cương trong đêm vũ hội tại điện Louvre sau mười ngày."
+    },
+    {
+      "id": "fact-ch1-mission-accepted",
+      "chapter_index": 1,
+      "min_position_ms": 31045,
+      "fact": "Constance Bonacieux tìm đến D'Artagnan cầu cứu; chàng cùng ba người bạn nhận sứ mệnh vượt eo biển sang Luân Đôn lấy lại chuỗi kim cương."
+    },
+    {
+      "id": "fact-ch2-ambush",
+      "chapter_index": 2,
+      "min_position_ms": 0,
+      "fact": "Trên đường tới cảng Calais, mật vụ của Hồng y Richelieu phục kích liên tiếp; Porthos, Aramis và Athos lần lượt ở lại chặn địch cho D'Artagnan đi tiếp."
+    },
+    {
+      "id": "fact-ch2-milady-theft",
+      "chapter_index": 2,
+      "min_position_ms": 19640,
+      "fact": "Tại Luân Đôn, D'Artagnan và Công tước Buckingham phát hiện nữ điệp viên Milady de Winter đã lén cắt mất hai hạt kim cương."
+    },
+    {
+      "id": "fact-ch2-jeweler-rush",
+      "chapter_index": 2,
+      "min_position_ms": 28525,
+      "fact": "Thợ kim hoàn Hoàng gia chế tác thay thế hai hạt kim cương suốt đêm; D'Artagnan ôm hộp nhung chứa đủ mười hai hạt phi nước đại về Paris sát giờ vũ hội."
+    },
+    {
+      "id": "fact-ch3-louvre-tension",
+      "chapter_index": 3,
+      "min_position_ms": 0,
+      "fact": "Tại đêm vũ hội điện Louvre, Vua Louis XIII và Hồng y Richelieu chờ Hoàng hậu xuất hiện để kiểm chứng chuỗi mười hai hạt kim cương."
+    },
+    {
+      "id": "fact-ch3-triumph",
+      "chapter_index": 3,
+      "min_position_ms": 20030,
+      "fact": "Hộp nhung đỏ từ tay D'Artagnan được chuyển kịp lúc; Hoàng hậu đeo đủ mười hai hạt kim cương khiến âm mưu của Hồng y Richelieu thất bại hoàn toàn."
+    }
+  ],
+  "suggested_prompts": [
+    "D'Artagnan không về kịp đêm vũ hội ở điện Louvre",
+    "Milady chặn đường cướp lại hộp kim cương ngay tại cảng Calais",
+    "Hoàng hậu Anne quyết định thú nhận mọi chuyện với Vua Louis XIII trước khi vũ hội bắt đầu",
+    "Athos phát hiện mật thư bí mật của Hồng y Richelieu trong quán trọ dọc đường"
+  ],
+  "chapters": [
+    {
+      "id": "ch1",
+      "index": 1,
+      "title": "Chương 1: Lời cầu cứu của Hoàng hậu",
+      "summary": "D'Artagnan và ba chàng lính ngự lâm biết tin Hồng y Richelieu gài bẫy Hoàng hậu Anne bằng chuỗi mười hai hạt kim cương, nên lập tức nhận mật lệnh từ Constance để vượt biển sang Luân Đôn.",
+      "audio_relpath": "ch1.wav",
+      "duration_ms": 41280,
+      "sentences": [
+        {
+          "speaker": "narrator",
+          "text": "Mùa thu năm 1625 tại Paris, chàng trai xứ Gascogne tên D'Artagnan đã kết tình huynh đệ sinh tử cùng ba chàng lính ngự lâm Athos, Porthos và Aramis."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Giữa những cơn sóng ngầm trong hoàng cung, Hoàng hậu Anne rơi vào nguy hiểm vì đã trao chuỗi mười hai hạt kim cương của Vua Louis XIII cho Công tước Buckingham làm kỷ vật."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Biết được bí mật ấy, Hồng y Richelieu khéo léo thúc giục Nhà vua tổ chức đại vũ hội tại điện Louvre sau mười ngày và yêu cầu Hoàng hậu phải đeo đủ cả mười hai hạt kim cương."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Trong đêm mưa lất phất, cô hầu cận Constance tìm đến D'Artagnan cầu cứu: chỉ có chàng và ba người bạn lính ngự lâm mới kịp vượt eo biển sang Luân Đôn giành lại danh dự cho Hoàng hậu."
+        }
+      ],
+      "transcript_segments": [
+        {
+          "index": 0,
+          "speaker": "narrator",
+          "text": "Mùa thu năm 1625 tại Paris, chàng trai xứ Gascogne tên D'Artagnan đã kết tình huynh đệ sinh tử cùng ba chàng lính ngự lâm Athos, Porthos và Aramis.",
+          "start_ms": 0,
+          "end_ms": 10450
+        },
+        {
+          "index": 1,
+          "speaker": "narrator",
+          "text": "Giữa những cơn sóng ngầm trong hoàng cung, Hoàng hậu Anne rơi vào nguy hiểm vì đã trao chuỗi mười hai hạt kim cương của Vua Louis XIII cho Công tước Buckingham làm kỷ vật.",
+          "start_ms": 10770,
+          "end_ms": 19965
+        },
+        {
+          "index": 2,
+          "speaker": "narrator",
+          "text": "Biết được bí mật ấy, Hồng y Richelieu khéo léo thúc giục Nhà vua tổ chức đại vũ hội tại điện Louvre sau mười ngày và yêu cầu Hoàng hậu phải đeo đủ cả mười hai hạt kim cương.",
+          "start_ms": 20285,
+          "end_ms": 30725
+        },
+        {
+          "index": 3,
+          "speaker": "narrator",
+          "text": "Trong đêm mưa lất phất, cô hầu cận Constance tìm đến D'Artagnan cầu cứu: chỉ có chàng và ba người bạn lính ngự lâm mới kịp vượt eo biển sang Luân Đôn giành lại danh dự cho Hoàng hậu.",
+          "start_ms": 31045,
+          "end_ms": 41280
+        }
+      ],
+      "text": "Mùa thu năm 1625 tại Paris, chàng trai xứ Gascogne tên D'Artagnan đã kết tình huynh đệ sinh tử cùng ba chàng lính ngự lâm Athos, Porthos và Aramis. Giữa những cơn sóng ngầm trong hoàng cung, Hoàng hậu Anne rơi vào nguy hiểm vì đã trao chuỗi mười hai hạt kim cương của Vua Louis XIII cho Công tước Buckingham làm kỷ vật. Biết được bí mật ấy, Hồng y Richelieu khéo léo thúc giục Nhà vua tổ chức đại vũ hội tại điện Louvre sau mười ngày và yêu cầu Hoàng hậu phải đeo đủ cả mười hai hạt kim cương. Trong đêm mưa lất phất, cô hầu cận Constance tìm đến D'Artagnan cầu cứu: chỉ có chàng và ba người bạn lính ngự lâm mới kịp vượt eo biển sang Luân Đôn giành lại danh dự cho Hoàng hậu."
+    },
+    {
+      "id": "ch2",
+      "index": 2,
+      "title": "Chương 2: Cuộc đua sinh tử về Paris",
+      "summary": "Ba người bạn ở lại chặn mật vụ Richelieu để D'Artagnan sang Luân Đôn. Sau khi phát hiện Milady đánh cắp hai hạt kim cương, thợ kim hoàn chế tác lại xuyên đêm và D'Artagnan phi ngựa gấp rút về Paris.",
+      "audio_relpath": "ch2.wav",
+      "duration_ms": 40410,
+      "sentences": [
+        {
+          "speaker": "narrator",
+          "text": "Bốn con tuấn mã phóng như bay rời khỏi kinh thành Paris hướng về cảng Calais, nhưng mật vụ của Hồng y Richelieu đã giăng sẵn phục kích trên từng chặng đường."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Để mở lối cho sứ mệnh tối mật, Porthos, Aramis rồi Athos lần lượt rút kiếm ở lại cản địch, nhường đường cho một mình D'Artagnan lên thuyền vượt eo biển Manche sang Luân Đôn."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Tại dinh thự Công tước Buckingham, cả hai bàng hoàng nhận ra hai hạt kim cương trong hộp đã bị nữ điệp viên Milady de Winter lén cắt trộm ngay trong đêm tiệc."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Buckingham lập tức lệnh cho thợ kim hoàn Hoàng gia chế tác thay hai hạt mới xuyên đêm; rạng sáng hôm sau, D'Artagnan ôm chặt hộp nhung đỏ phi nước đại trở về Paris khi giờ khai mạc vũ hội đã cận kề."
+        }
+      ],
+      "transcript_segments": [
+        {
+          "index": 0,
+          "speaker": "narrator",
+          "text": "Bốn con tuấn mã phóng như bay rời khỏi kinh thành Paris hướng về cảng Calais, nhưng mật vụ của Hồng y Richelieu đã giăng sẵn phục kích trên từng chặng đường.",
+          "start_ms": 0,
+          "end_ms": 9090
+        },
+        {
+          "index": 1,
+          "speaker": "narrator",
+          "text": "Để mở lối cho sứ mệnh tối mật, Porthos, Aramis rồi Athos lần lượt rút kiếm ở lại cản địch, nhường đường cho một mình D'Artagnan lên thuyền vượt eo biển Manche sang Luân Đôn.",
+          "start_ms": 9410,
+          "end_ms": 19320
+        },
+        {
+          "index": 2,
+          "speaker": "narrator",
+          "text": "Tại dinh thự Công tước Buckingham, cả hai bàng hoàng nhận ra hai hạt kim cương trong hộp đã bị nữ điệp viên Milady de Winter lén cắt trộm ngay trong đêm tiệc.",
+          "start_ms": 19640,
+          "end_ms": 28205
+        },
+        {
+          "index": 3,
+          "speaker": "narrator",
+          "text": "Buckingham lập tức lệnh cho thợ kim hoàn Hoàng gia chế tác thay hai hạt mới xuyên đêm; rạng sáng hôm sau, D'Artagnan ôm chặt hộp nhung đỏ phi nước đại trở về Paris khi giờ khai mạc vũ hội đã cận kề.",
+          "start_ms": 28525,
+          "end_ms": 40410
+        }
+      ],
+      "text": "Bốn con tuấn mã phóng như bay rời khỏi kinh thành Paris hướng về cảng Calais, nhưng mật vụ của Hồng y Richelieu đã giăng sẵn phục kích trên từng chặng đường. Để mở lối cho sứ mệnh tối mật, Porthos, Aramis rồi Athos lần lượt rút kiếm ở lại cản địch, nhường đường cho một mình D'Artagnan lên thuyền vượt eo biển Manche sang Luân Đôn. Tại dinh thự Công tước Buckingham, cả hai bàng hoàng nhận ra hai hạt kim cương trong hộp đã bị nữ điệp viên Milady de Winter lén cắt trộm ngay trong đêm tiệc. Buckingham lập tức lệnh cho thợ kim hoàn Hoàng gia chế tác thay hai hạt mới xuyên đêm; rạng sáng hôm sau, D'Artagnan ôm chặt hộp nhung đỏ phi nước đại trở về Paris khi giờ khai mạc vũ hội đã cận kề."
+    },
+    {
+      "id": "ch3",
+      "index": 3,
+      "title": "Chương 3: Đêm vũ hội tại điện Louvre",
+      "summary": "Tại đại sảnh điện Louvre, hộp kim cương từ D'Artagnan tới kịp phút chót, giúp Hoàng hậu Anne bước ra rạng rỡ với đủ mười hai hạt kim cương và đánh bại âm mưu của Hồng y Richelieu.",
+      "audio_relpath": "ch3.wav",
+      "duration_ms": 41840,
+      "sentences": [
+        {
+          "speaker": "narrator",
+          "text": "Ánh nến vàng rực rỡ thắp sáng khắp đại sảnh điện Louvre, nơi Vua Louis XIII đang nghiêm nghị chờ Hoàng hậu xuất hiện dưới ánh mắt đắc thắng của Hồng y Richelieu."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Ngay khi tiếng chuông đồng hồ sắp điểm giờ cuối và Hoàng hậu tưởng như không còn đường lui, cánh cửa phụ sau hậu sảnh khẽ mở để chuyển vào chiếc hộp nhung đỏ nhuốm bụi đường từ tay D'Artagnan."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Hoàng hậu Anne bước ra lộng lẫy với đủ mười hai hạt kim cương lấp lánh trên vai áo, khiến Hồng y Richelieu sững sờ khi nhận ra hai hạt kim cương mà Milady đánh cắp đã trở nên vô nghĩa."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Sau đêm vũ hội lịch sử ấy, danh tiếng của D'Artagnan cùng Athos, Porthos và Aramis vang khắp nước Pháp với lời thề bất diệt: Một người vì mọi người, mọi người vì một người."
+        }
+      ],
+      "transcript_segments": [
+        {
+          "index": 0,
+          "speaker": "narrator",
+          "text": "Ánh nến vàng rực rỡ thắp sáng khắp đại sảnh điện Louvre, nơi Vua Louis XIII đang nghiêm nghị chờ Hoàng hậu xuất hiện dưới ánh mắt đắc thắng của Hồng y Richelieu.",
+          "start_ms": 0,
+          "end_ms": 9225
+        },
+        {
+          "index": 1,
+          "speaker": "narrator",
+          "text": "Ngay khi tiếng chuông đồng hồ sắp điểm giờ cuối và Hoàng hậu tưởng như không còn đường lui, cánh cửa phụ sau hậu sảnh khẽ mở để chuyển vào chiếc hộp nhung đỏ nhuốm bụi đường từ tay D'Artagnan.",
+          "start_ms": 9545,
+          "end_ms": 19710
+        },
+        {
+          "index": 2,
+          "speaker": "narrator",
+          "text": "Hoàng hậu Anne bước ra lộng lẫy với đủ mười hai hạt kim cương lấp lánh trên vai áo, khiến Hồng y Richelieu sững sờ khi nhận ra hai hạt kim cương mà Milady đánh cắp đã trở nên vô nghĩa.",
+          "start_ms": 20030,
+          "end_ms": 30895
+        },
+        {
+          "index": 3,
+          "speaker": "narrator",
+          "text": "Sau đêm vũ hội lịch sử ấy, danh tiếng của D'Artagnan cùng Athos, Porthos và Aramis vang khắp nước Pháp với lời thề bất diệt: Một người vì mọi người, mọi người vì một người.",
+          "start_ms": 31215,
+          "end_ms": 41840
+        }
+      ],
+      "text": "Ánh nến vàng rực rỡ thắp sáng khắp đại sảnh điện Louvre, nơi Vua Louis XIII đang nghiêm nghị chờ Hoàng hậu xuất hiện dưới ánh mắt đắc thắng của Hồng y Richelieu. Ngay khi tiếng chuông đồng hồ sắp điểm giờ cuối và Hoàng hậu tưởng như không còn đường lui, cánh cửa phụ sau hậu sảnh khẽ mở để chuyển vào chiếc hộp nhung đỏ nhuốm bụi đường từ tay D'Artagnan. Hoàng hậu Anne bước ra lộng lẫy với đủ mười hai hạt kim cương lấp lánh trên vai áo, khiến Hồng y Richelieu sững sờ khi nhận ra hai hạt kim cương mà Milady đánh cắp đã trở nên vô nghĩa. Sau đêm vũ hội lịch sử ấy, danh tiếng của D'Artagnan cùng Athos, Porthos và Aramis vang khắp nước Pháp với lời thề bất diệt: Một người vì mọi người, mọi người vì một người."
+    }
+  ]
+}

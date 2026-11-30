@@ -14,6 +14,7 @@
 | T009 | Story state versioning, branching editor & migrations | R2 | DONE | T003 (done), T006 (done) | Narrative QA (graph cycles, replay, forks, migrations pass) |
 | T010 | Analytics, cost ledger, provider circuit breaker | R2 | DONE | T006 (done), T007 (done) | Budget cap (telemetry opt-out, atomic ledger, circuit breaker, kill switch pass) |
 | T010B | R2 UI integration (Flutter & Web) and end-to-end system QA | R2 | DONE (Android/Web; iOS needs macOS) | T005–T010 (done) | System QA (46 pytest, 9 Flutter widget, live Web & Android 15 E2E pass) |
+| T010C | Chaptered Audiobook, Timestamped Story Knowledge & Pause-and-Diverge AI | R2 | DONE (Android/Web; iOS needs macOS) | T006, T007, T010B (done) | Anti-spoiler canon, Pause & Diverge + optional Gemini adapter (52 pytest, 11 Flutter widget, live Web & Flutter Web E2E pass) |
 | T011 | In-app purchase, entitlement and creator royalties | R3 | BLOCKED | T003 (done), T004 (done), T010 (done), legal review | Payments, compliance |
 | T012 | Security, privacy, app store and VN game/service review | R3 | BLOCKED | T002-T011 | External expert approval |
 | T013 | Beta with authorized stories and curated reviewers | R3 | BLOCKED | T012 | Product release |

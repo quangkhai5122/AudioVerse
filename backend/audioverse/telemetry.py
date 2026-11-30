@@ -45,6 +45,19 @@ PROVIDER_RATES: dict[str, dict[str, float]] = {
         "usd_per_1m_tts_chars": 30.00,
         "usd_per_gpu_hour": 0.0,
     },
+    "gemini-live-api": {
+        # Illustrative reference rate for Gemini Flash tier (retrieved 2026-12-01, NOT a billing guarantee)
+        "usd_per_1m_in_tokens": 0.30,
+        "usd_per_1m_out_tokens": 2.50,
+        "usd_per_1m_tts_chars": 0.0,
+        "usd_per_gpu_hour": 0.0,
+    },
+    "local-contextual-vi-v1": {
+        "usd_per_1m_in_tokens": 0.0,
+        "usd_per_1m_out_tokens": 0.0,
+        "usd_per_1m_tts_chars": 0.0,
+        "usd_per_gpu_hour": 0.0,
+    },
     "default": {
         "usd_per_1m_in_tokens": 1.00,
         "usd_per_1m_out_tokens": 3.00,
@@ -77,6 +90,8 @@ ALLOWED_TELEMETRY_EVENTS: frozenset[str] = frozenset(
         "purchase_verified",
         "entitlement_revoked",
         "story_reported",
+        "audiobook_chapter_started",
+        "audiobook_diverged",
     }
 )
 

@@ -58,6 +58,11 @@ Base `/api/v1`; JSON UTF-8; IDs opaque. Mutations require idempotency keys and o
 | POST | `/api/v1/admin/kill-switches/{switch_key}` | `{enabled,reason}` + staff `Bearer` | 200 toggle; 403 | Immediately halts remote generation without app release (`OPS-07`) |
 | POST | `/api/v1/admin/circuit-breakers/{provider}/reset` | staff `Bearer` | 200 closed; 403 | Resets opened provider circuit breaker (`OPS-03`) |
 | GET | `/api/v1/admin/ops/dashboard` | staff `Bearer` + query thresholds | 200 dashboard + alerts; 403 | Crash-free rate, contradiction rate, p50/p95 latencies, cost summary, funnel & alerts (`OPS-01`–`OPS-08`) |
+| GET | `/api/v1/audiobooks/{work_id}` | id | 200 audiobook chapters, synced transcripts, world_bible & AI capabilities; 404 | Chaptered audiobook detail (`CAT-06`, `PLY-04`, `PLY-12`) |
+| GET | `/api/v1/audiobooks/{work_id}/chapters/{chapter_id}/audio` | optional `Range` | 200/206 `audio/wav`; 403/404/416 | Streams verified chapter WAV with byte-range scrubbing (`CAT-06`, `PLY-04`) |
+| POST | `/api/v1/audiobooks/{work_id}/diverge` | `{chapter_id,position_ms,user_prompt,idempotency_key,parent_divergence_id,use_live_llm}` | 201 alternate timeline + playable WAV; 403/422/429/503 | Pause-and-Diverge AI using strict anti-spoiler Canon-Up-To-Timestamp, optional live Gemini API, local fallback & playable Vietnamese narration (`INT-10`, `NAR-02`–`NAR-12`) |
+| GET | `/api/v1/audiobooks/{work_id}/divergences` | `Bearer` or demo header | 200 saved alternate timelines | Lists actor-scoped divergence branches persisted in SQLite |
+| GET | `/api/v1/audiobooks/{work_id}/divergences/{divergence_id}/audio` | optional `Range` | 200/206 `audio/wav`; 403/404/416 | Streams synthesized WAV narration for an AI divergence branch |
 | GET | `/studio` | none | 200 HTML | Localhost Content Studio workflow overview |
 | POST | `/api/v1/runs/{run_id}/progress` | `{position_ms,playback_speed}` | 200 `{run_id,position_ms,playback_speed,updated_at}`; 401/404/422 | Writes back listening position & speed (`PLY-05`, `PLY-08`) |
 | POST | `/api/v1/me/library/{work_id}` | `{"followed":true}` | 200 `{work_id,followed,updated_at}`; 401/404 | Idempotent library follow/unfollow toggle (`LIB-01`) |

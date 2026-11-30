@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101527">
-  <title>AudioVerse · Interactive Audio Fiction Demo</title>
+  <title>AudioVerse · Interactive Audio Fiction &amp; AI Audiobook Demo</title>
   <link rel="icon" href="/favicon.ico">
   <link rel="stylesheet" href="/web/style.css">
 </head>
@@ -13,17 +13,27 @@
       <div class="brand"><span class="mark">◉</span><span>Audio<span class="accent">Verse</span></span></div>
       <div class="top-actions">
         <a class="tag link-tag" href="/studio">CONTENT STUDIO</a>
-        <div class="tag">LOCAL DEMO · R2 VERIFIED</div>
+        <div class="tag">LOCAL DEMO · R2 + AUDIOBOOK AI</div>
       </div>
     </header>
     <main>
       <section class="hero">
-        <p class="eyebrow">TRUYỆN AUDIO TƯƠNG TÁC · TIẾNG VIỆT</p>
+        <p class="eyebrow">TRUYỆN AUDIO TƯƠNG TÁC &amp; AUDIOBOOK AI · TIẾNG VIỆT</p>
         <h1>Một câu chuyện.<br><em>Nhiều số phận.</em></h1>
-        <p class="lead">Nghe như một audiobook. Lựa chọn như một người trong cuộc. Mỗi quyết định thay đổi manh mối và kết cục.</p>
-        <p id="attribution" class="warning">Bản thử kỹ thuật: toàn bộ nội dung là nguyên bản, giọng tổng hợp eSpeak minh họa; AI từ xa và thanh toán chưa được bật.</p>
+        <p class="lead">Nghe như một audiobook có sẵn giọng đọc tiếng Việt. Bất cứ lúc nào cũng có thể chọn nhánh hoặc tạm dừng để tự nhập giả thuyết cho AI viết tiếp và đọc thành tiếng.</p>
+        <p id="attribution" class="warning">Bản thử kỹ thuật: toàn bộ nội dung là nguyên bản hoặc chuyển thể Phạm vi công cộng, giọng đọc tổng hợp nội bộ minh bạch.</p>
+        <div class="mode-tabs" role="tablist" aria-label="Chọn trải nghiệm AudioVerse">
+          <button id="tab-interactive" class="mode-tab active" type="button" role="tab" aria-selected="true">
+            🎭 Truyện tương tác · Bên Kia Cánh Cửa
+          </button>
+          <button id="tab-audiobook" class="mode-tab" type="button" role="tab" aria-selected="false">
+            🎧 Audiobook + AI Đổi Kịch Bản · Ba Chàng Lính Ngự Lâm (3 chương)
+          </button>
+        </div>
       </section>
-      <section class="reader" aria-label="Trải nghiệm câu chuyện">
+
+      <!-- TAB 1: Interactive Branching Story (Bên Kia Cánh Cửa) -->
+      <section id="interactive-section" class="reader" aria-label="Trải nghiệm câu chuyện tương tác">
         <aside class="poster">
           <div class="poster-inner">
             <span class="poster-mini">AUDIOVERSE ORIGINAL</span>
@@ -64,6 +74,129 @@
           <p id="status" role="status"></p>
         </div>
       </section>
+
+      <!-- TAB 2: Chaptered Audiobook + Pause & Diverge AI (Ba Chàng Lính Ngự Lâm) -->
+      <section id="audiobook-section" class="reader audiobook-layout" aria-label="Audiobook có giọng đọc và AI đổi kịch bản" hidden>
+        <aside class="poster poster-musketeers">
+          <div class="poster-inner">
+            <span class="poster-mini">AUDIOBOOK · PHẠM VI CÔNG CỘNG</span>
+            <div class="crest">⚜</div>
+            <div class="poster-title">BA CHÀNG<br>LÍNH NGỰ LÂM</div>
+            <div class="poster-sub">CHUỖI KIM CƯƠNG HOÀNG HẬU · 3 CHƯƠNG</div>
+          </div>
+          <div class="chapter-list-box">
+            <div class="chapter-list-head">
+              <strong>Danh sách chương</strong>
+              <label class="autonext-toggle">
+                <input id="ab-autonext" type="checkbox" checked>
+                <span>Tự chuyển chương</span>
+              </label>
+            </div>
+            <div id="ab-chapters" class="chapter-list" aria-label="Danh sách chương audiobook"></div>
+            <details class="bible-box">
+              <summary>Tri thức thế giới truyện (World Bible)</summary>
+              <p id="ab-world-setting" class="small"></p>
+              <ul id="ab-world-chars" class="small"></ul>
+            </details>
+          </div>
+        </aside>
+
+        <div class="scene-panel">
+          <div class="ab-header-row">
+            <div>
+              <p id="ab-hint" class="eyebrow">AUDIOBOOK · CHƯƠNG 1 / 3</p>
+              <h2 id="ab-chapter-title">Ba Chàng Lính Ngự Lâm</h2>
+            </div>
+            <button id="ab-follow-btn" class="secondary small-btn" type="button">Theo dõi</button>
+          </div>
+          <p id="ab-chapter-summary" class="small"></p>
+
+          <div class="audio-card">
+            <div class="audio-head">
+              <div class="audio-title">
+                <span class="signal">♫</span>
+                <span id="ab-voice-label">Giọng đọc tiếng Việt (Windows Microsoft An vi-VN)</span>
+              </div>
+              <div class="audio-head-right">
+                <span id="ab-time-badge" class="time-pill">00:00 / 00:00</span>
+                <label class="speed-box">Tốc độ:
+                  <select id="ab-speed" aria-label="Tốc độ phát audiobook">
+                    <option value="0.8">0.8x</option>
+                    <option value="1" selected>1.0x</option>
+                    <option value="1.25">1.25x</option>
+                    <option value="1.5">1.5x</option>
+                    <option value="2">2.0x</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+            <audio id="ab-player" controls preload="metadata" aria-label="Trình phát audiobook"></audio>
+            <div id="ab-attribution" class="mini-note">Chuyển thể tiếng Việt nguyên bản từ nguyên tác Phạm vi công cộng (Alexandre Dumas, 1844).</div>
+          </div>
+
+          <div class="transcript-box">
+            <div class="transcript-head">
+              <strong>Lời kể đồng bộ theo thời gian (nhấn câu bất kỳ để tua tới mốc đó)</strong>
+              <span class="small">Không lộ tình tiết đoạn sau khi rẽ nhánh</span>
+            </div>
+            <div id="ab-transcript" class="transcript-lines" aria-label="Phụ đề đồng bộ audiobook"></div>
+          </div>
+
+          <!-- Pause & Diverge AI Box -->
+          <div class="diverge-panel">
+            <div class="diverge-head">
+              <div>
+                <p class="eyebrow">⏸ DỪNG &amp; ĐỔI KỊCH BẢN (PAUSE &amp; DIVERGE AI)</p>
+                <h3>Nhập giả thuyết của bạn tại đúng mốc đang nghe</h3>
+              </div>
+              <span id="ab-engine-status" class="engine-pill">Đang tải AI engine...</span>
+            </div>
+            <p class="small">AI chỉ đọc tri thức truyện <strong>tính đến đúng giây bạn tạm dừng</strong> (chống spoiler), tạo một <strong>Dòng thời gian song song</strong> và tự đọc tiếp bằng giọng tiếng Việt mà không làm hỏng bản gốc.</p>
+            <div class="diverge-controls-row">
+              <button id="ab-pause-capture" class="secondary small-btn" type="button">⏸ Dừng tại mốc hiện tại</button>
+              <span id="ab-pause-info" class="small">Mốc rẽ nhánh: Chương 1 · 00:00 (từ bản gốc)</span>
+            </div>
+            <div id="ab-suggestions" class="suggestion-chips" aria-label="Gợi ý giả thuyết"></div>
+            <textarea id="ab-prompt" class="diverge-input" rows="2" maxlength="500" placeholder="Ví dụ: D'Artagnan không về kịp đêm vũ hội ở điện Louvre..."></textarea>
+            <div class="buttons">
+              <button id="ab-diverge-btn" class="primary" type="button">✨ Tạo nhánh AI &amp; Đọc tiếp</button>
+              <button id="ab-return-canon-btn" class="secondary" type="button" hidden>↩ Quay lại Audiobook gốc</button>
+            </div>
+            <p id="ab-status" role="status" class="status-gold"></p>
+          </div>
+
+          <!-- Active AI Generated Alternate Timeline Branch -->
+          <div id="ab-branch-card" class="branch-card" hidden>
+            <div class="branch-head">
+              <div>
+                <span class="eyebrow">DÒNG THỜI GIAN SONG SONG (AI WHAT-IF)</span>
+                <h3 id="ab-branch-title"></h3>
+              </div>
+              <span id="ab-branch-meta" class="engine-pill"></span>
+            </div>
+            <p id="ab-branch-anchor" class="small"></p>
+            <p id="ab-branch-canon-badge" class="canon-badge"></p>
+            <p id="ab-branch-text" class="story-text"></p>
+            <div class="audio-card">
+              <div class="audio-head">
+                <div class="audio-title"><span class="signal">♫</span> <span id="ab-branch-voice">Giọng đọc AI cho nhánh mới</span></div>
+                <button id="ab-branch-speak-btn" class="secondary small-btn" type="button" hidden>🔊 Đọc bằng giọng trình duyệt</button>
+              </div>
+              <audio id="ab-branch-player" controls preload="auto" aria-label="Trình phát nhánh AI"></audio>
+            </div>
+            <div class="branch-followups">
+              <p class="small"><strong>Rẽ nhánh sâu hơn từ cảnh AI này:</strong></p>
+              <div id="ab-branch-followups" class="suggestion-chips"></div>
+            </div>
+          </div>
+
+          <div class="branch-history-box">
+            <h4>Các nhánh song song đã lưu</h4>
+            <div id="ab-branches-list" class="branches-list"></div>
+          </div>
+        </div>
+      </section>
+
       <section class="lower">
         <div>
           <h3>Hành trình của bạn</h3>

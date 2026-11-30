@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
+from audioverse.audiobook import validate_audiobook_bundle  # noqa: E402
 from audioverse.content import (  # noqa: E402
     assert_permission,
     validate_rights_manifest,
@@ -31,6 +32,23 @@ def main():
     for scene_id in story["scenes"]:
         f = ROOT / "media/demo" / f"{scene_id}.mp3"
         assert f.exists() and f.stat().st_size > 100, f"Missing synthetic demo audio {f}"
+
+    audiobook_bundle = validate_audiobook_bundle(
+        ROOT / "content/audiobooks/ba_chang_linh_ngu_lam/book.json",
+        ROOT / "content/licenses/musketeers_license.json",
+        ROOT / "media/audiobooks/ba-chang-linh-ngu-lam",
+    )
+    for allowed in ("stream", "offline", "derivative", "tts"):
+        assert_permission(
+            audiobook_bundle.manifest, allowed, scene_id="ch1", territory="VN", language="vi-VN"
+        )
+    for denied in ("voice_clone", "training"):
+        try:
+            assert_permission(audiobook_bundle.manifest, denied)
+        except PermissionError:
+            pass
+        else:
+            raise AssertionError(f"Unsafe audiobook permission: {denied}")
     psv = ROOT / "docs/product/requirements.psv"
     with psv.open(encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle, delimiter="|"))
@@ -55,6 +73,7 @@ def main():
         assert (ROOT / p).is_file(), f"Missing {p}"
     print(
         f"Integrity PASS: {len(story['scenes'])} scenes, "
+        f"{len(audiobook_bundle.book['chapters'])} audiobook chapters, "
         f"{len(rows)} requirements, assets and agent docs"
     )
 

@@ -215,6 +215,43 @@ class AudioVerseApi {
         as Map<String, dynamic>,
   );
 
+  Future<AudiobookDetail> getAudiobook(String workId) async =>
+      AudiobookDetail.fromJson(
+        await _request('/api/v1/audiobooks/$workId') as Map<String, dynamic>,
+      );
+
+  Future<List<DivergenceBranch>> listDivergences(String workId) async {
+    final data =
+        await _request('/api/v1/audiobooks/$workId/divergences')
+            as List<dynamic>;
+    return data
+        .map((e) => DivergenceBranch.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<DivergenceBranch> divergeAudiobook({
+    required String workId,
+    required String chapterId,
+    required int positionMs,
+    required String userPrompt,
+    required String idempotencyKey,
+    String? parentDivergenceId,
+    bool useLiveLlm = true,
+  }) async => DivergenceBranch.fromJson(
+    await _request(
+          '/api/v1/audiobooks/$workId/diverge',
+          post: {
+            'chapter_id': chapterId,
+            'position_ms': positionMs,
+            'user_prompt': userPrompt,
+            'idempotency_key': idempotencyKey,
+            'parent_divergence_id': ?parentDivergenceId,
+            'use_live_llm': useLiveLlm,
+          },
+        )
+        as Map<String, dynamic>,
+  );
+
   String sceneAudioUrl(String sceneId) => '$baseUrl/api/v1/audio/$sceneId.mp3';
 
   String resolveMediaUrl(String relativeOrFullUrl) =>

@@ -2,13 +2,18 @@
 
 **A working local reference repository + long-running AI Coding Agent handoff.**
 
-> **Status (2026-12-01): R0–R2 developer prototype & QA build — NOT production/commercial cleared.** The repository includes an original 11-scene Vietnamese mystery, synthetic demo narration MP3s, deterministic branching engine, SQLite event ledger with versioned migrations (`001`–`009`), Bearer auth/RBAC/audit chains, signed media delivery & offline leases, narrative AI verifier/safety gateway (external paid LLM disabled by default), TTS adapter/QC/benchmark pipeline (external paid TTS disabled), Content Studio maker-checker CMS, edition versioning/graph validator/What-If forks, privacy-aware telemetry/atomic cost ledger/kill switches, localhost Web UI (`/` & `/studio`), and Flutter Android/iOS/Web client. **Live paid cloud AI/TTS, real store billing/IAP, commercial audio licenses, Vietnam game/service regulatory clearance, iOS/Xcode device builds, and public cloud deployment remain BLOCKED until R3/R4 release gates pass.**
+> **Status (2026-12-01): R0–R2 developer prototype & QA build — NOT production/commercial cleared.** The repository includes an original 11-scene Vietnamese interactive mystery (`ben-kia-canh-cua`), a 3-chapter Public Domain Vietnamese audiobook adaptation (`ba-chang-linh-ngu-lam`) with real offline Vietnamese narration, synced timestamps, and **Pause & Diverge AI** (optional gated Gemini REST API + local contextual fallback), SQLite event ledger with versioned migrations (`001`–`010`), Bearer auth/RBAC/audit chains, signed media delivery & offline leases, narrative AI verifier/safety gateway, TTS adapter/QC/benchmark pipeline, Content Studio maker-checker CMS, edition versioning/graph validator/What-If forks, privacy-aware telemetry/atomic cost ledger/kill switches, localhost Web UI (`/` & `/studio`), and Flutter Android/iOS/Web client. **Live paid cloud AI/TTS (unless explicitly enabled locally with owner's own env key), real store billing/IAP, commercial audio licenses, Vietnam game/service regulatory clearance, iOS/Xcode device builds, and public cloud deployment remain BLOCKED until R3/R4 release gates pass.**
 
 ## Quick start — Live Local Experience (Windows PowerShell)
 
 ```powershell
 # 1. Khởi chạy Backend FastAPI + Web Player (/) + Content Studio (/studio) + OpenAPI (/docs):
 powershell -ExecutionPolicy Bypass -File scripts/dev_windows.ps1
+
+# 1b. (Tùy chọn) Bật Gemini Live API cho tính năng "Dừng & Đổi kịch bản" trên Audiobook:
+$env:AUDIOVERSE_AI_ENABLED = "true"
+$env:GEMINI_API_KEY = "<your-gemini-api-key>"   # Tuyệt đối không commit key vào Git
+powershell -ExecutionPolicy Bypass -File scripts/dev_windows.ps1 -SkipTests
 
 # 2. (Tùy chọn) Mở bản xem trước ứng dụng Flutter ngay trên trình duyệt (cổng 8766):
 python -m http.server 8766 --bind 127.0.0.1 --directory mobile/build/web
@@ -47,7 +52,7 @@ python -m audioverse.main
 Push-Location mobile; D:\flutter\bin\flutter.bat analyze; D:\flutter\bin\flutter.bat test -r expanded; Pop-Location
 ```
 
-Verified on Windows/Python 3.13.9 & Flutter 3.50.0 (2026-12-01): **46 backend tests passed** (1 Starlette/httpx warning), **9 Flutter widget tests passed** (0 analyze issues), Android debug APK & Flutter Web builds pass, plus live Web E2E (`/`, `/studio`) and live Android 15 Emulator E2E QA passed. See [PROJECT_STATE.md](docs/agent/PROJECT_STATE.md) and [SESSION_LOG.md](docs/agent/SESSION_LOG.md) for full evidence.
+Verified on Windows/Python 3.13.9 & Flutter 3.50.0 (2026-12-01): **52 backend tests passed** (1 Starlette/httpx warning), **11 Flutter widget tests passed** (0 analyze issues), Android debug APK & Flutter Web builds pass, plus live Web E2E (`/`, `/studio`, Audiobook + Pause & Diverge) and live Flutter Web E2E QA passed. See [PROJECT_STATE.md](docs/agent/PROJECT_STATE.md) and [SESSION_LOG.md](docs/agent/SESSION_LOG.md) for full evidence.
 
 ## Project navigation
 

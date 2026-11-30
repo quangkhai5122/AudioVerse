@@ -13,6 +13,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from audioverse.audiobook import (
+    AudiobookError,
+    create_audiobook_divergence,
+    get_chapter,
+    get_divergence_audio_path,
+    list_audiobook_divergences,
+    serve_wav_range,
+    validate_audiobook_bundle,
+)
 from audioverse.auth import (
     STAFF_REVIEWER_ROLES,
     AuthError,
@@ -364,6 +373,17 @@ class KillSwitchBody(BaseModel):
     reason: str = Field(default="", max_length=300)
 
 
+class AudiobookDivergeBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    chapter_id: str = Field(min_length=1, max_length=64)
+    position_ms: int = Field(ge=0, le=86_400_000)
+    user_prompt: str = Field(min_length=3, max_length=500)
+    idempotency_key: str = Field(min_length=8, max_length=128, pattern=r"^[A-Za-z0-9_-]+$")
+    parent_divergence_id: str | None = Field(default=None, max_length=64)
+    use_live_llm: bool = True
+    territory: str = Field(default="VN", min_length=2, max_length=32)
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     cfg = settings or Settings.from_env()
     if cfg.env != "demo":
@@ -377,6 +397,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     story["edition_id"] = manifest.grant.edition_id
     assert_permission(manifest, "stream")
     assert_permission(manifest, "derivative")
+
+    audiobook_bundle = validate_audiobook_bundle(
+        cfg.audiobook_path,
+        cfg.audiobook_license_path,
+        cfg.audiobook_media_path,
+    )
+    audiobook = audiobook_bundle.book
+    audiobook_manifest = audiobook_bundle.manifest
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -440,10 +468,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/healthz")
     def health():
+        ai_mode = (
+            "enabled-gemini"
+            if (cfg.ai_enabled and cfg.gemini_api_key)
+            else ("enabled-mock" if cfg.ai_enabled else "disabled")
+        )
         return {
             "status": "ok",
             "environment": "demo",
-            "ai": "enabled-mock" if cfg.ai_enabled else "disabled",
+            "ai": ai_mode,
             "billing": "disabled",
         }
 
@@ -452,6 +485,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/api/v1/catalog")
     def catalog():
         cot = manifest.grant.chain_of_title
+        ab_cot = audiobook_manifest.grant.chain_of_title
         return [
             {
                 "id": story["id"],
@@ -461,33 +495,57 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "genre": story["genre"],
                 "locale": "vi-VN",
                 "mode": "interactive",
+                "supports_pause_diverge": False,
+                "chapters_count": 0,
                 "demo": True,
                 "licensed": True,
                 "attribution": cot.attribution_text,
                 "voice_label": cot.voice_label,
                 "rights_grant_id": manifest.grant.grant_id,
                 "rights_grant_version": manifest.grant.version,
-            }
+            },
+            {
+                "id": audiobook["id"],
+                "edition_id": audiobook_manifest.grant.edition_id,
+                "title": audiobook["title"],
+                "description": audiobook["description"],
+                "genre": audiobook["genre"],
+                "locale": audiobook.get("locale", "vi-VN"),
+                "mode": "audiobook",
+                "supports_pause_diverge": True,
+                "chapters_count": len(audiobook.get("chapters", [])),
+                "demo": True,
+                "licensed": True,
+                "attribution": ab_cot.attribution_text,
+                "voice_label": ab_cot.voice_label,
+                "rights_grant_id": audiobook_manifest.grant.grant_id,
+                "rights_grant_version": audiobook_manifest.grant.version,
+            },
         ]
 
     @app.get("/api/v1/works/{story_id}")
     def work(story_id: str):
-        if story_id != story["id"]:
-            raise HTTPException(404, "Work not found")
-        return catalog()[0]
+        for item in catalog():
+            if item["id"] == story_id:
+                return item
+        raise HTTPException(404, "Work not found")
 
     @app.get("/api/v1/works/{story_id}/editions")
     def work_editions(story_id: str):
         editions = list_work_editions(cfg.db_path, story_id)
-        if not editions and story_id != story["id"]:
+        if not editions and story_id not in {story["id"], audiobook["id"]}:
             raise HTTPException(404, "Work not found")
         return editions
 
     @app.get("/api/v1/works/{story_id}/rights")
     def work_rights(story_id: str):
-        if story_id != story["id"]:
+        if story_id == story["id"]:
+            target_manifest = manifest
+        elif story_id == audiobook["id"]:
+            target_manifest = audiobook_manifest
+        else:
             raise HTTPException(404, "Work not found")
-        g = manifest.grant
+        g = target_manifest.grant
         return {
             "grant_id": g.grant_id,
             "version": g.version,
@@ -510,7 +568,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "voice_label": g.chain_of_title.voice_label,
             "reviewer_id": g.reviewer_id,
             "evidence_version": g.evidence.contract_version,
-            "asset_count": len(manifest.assets),
+            "asset_count": len(target_manifest.assets),
         }
 
     # --- Authentication, Device Sessions, Migration, Export/Delete (T003) ---
@@ -731,7 +789,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         x_demo_actor: Annotated[str, Header()] = "demo-local",
     ):
         principal = resolve_principal(authorization, x_demo_actor)
-        if work_id != story["id"]:
+        if work_id not in {story["id"], audiobook["id"]}:
             raise HTTPException(404, "Work not found")
         return set_library_follow(
             cfg.db_path,
@@ -1556,6 +1614,173 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             cfg.db_path,
             baseline_hourly_usd=baseline_hourly_usd,
             error_rate_threshold=error_rate_threshold,
+        )
+
+    # --- Chaptered Audiobook & Pause-and-Diverge AI (T010C) ---
+
+    @app.get("/api/v1/audiobooks/{work_id}")
+    def get_audiobook_detail(work_id: str):
+        if work_id != audiobook["id"]:
+            raise HTTPException(404, "Audiobook not found")
+        ab_cot = audiobook_manifest.grant.chain_of_title
+        live_gemini_ready = bool(cfg.ai_enabled and cfg.gemini_api_key)
+        chapters_out = []
+        for ch in audiobook["chapters"]:
+            chapters_out.append(
+                {
+                    "id": ch["id"],
+                    "index": ch["index"],
+                    "title": ch["title"],
+                    "summary": ch["summary"],
+                    "duration_ms": ch["duration_ms"],
+                    "audio_url": f"/api/v1/audiobooks/{work_id}/chapters/{ch['id']}/audio",
+                    "transcript_segments": ch.get("transcript_segments", []),
+                }
+            )
+        return {
+            "id": audiobook["id"],
+            "edition_id": audiobook_manifest.grant.edition_id,
+            "title": audiobook["title"],
+            "author": audiobook.get("author", ""),
+            "genre": audiobook["genre"],
+            "description": audiobook["description"],
+            "locale": audiobook.get("locale", "vi-VN"),
+            "mode": "audiobook",
+            "supports_pause_diverge": True,
+            "attribution": ab_cot.attribution_text,
+            "voice_label": ab_cot.voice_label,
+            "world_bible": {
+                "setting": audiobook.get("world_bible", {}).get("setting", ""),
+                "tone": audiobook.get("world_bible", {}).get("tone", ""),
+                "rules": audiobook.get("world_bible", {}).get("rules", []),
+                "characters": audiobook.get("world_bible", {}).get("characters", []),
+            },
+            "suggested_prompts": audiobook.get("suggested_prompts", []),
+            "chapters": chapters_out,
+            "ai_capabilities": {
+                "live_gemini_ready": live_gemini_ready,
+                "gemini_model": cfg.gemini_model,
+                "local_vi_tts_enabled": cfg.local_vi_tts_enabled,
+                "engine_label": (
+                    f"Gemini Live ({cfg.gemini_model})"
+                    if live_gemini_ready
+                    else "Local Contextual AI (đặt GEMINI_API_KEY + AUDIOVERSE_AI_ENABLED=true để bật Gemini Live)"
+                ),
+            },
+        }
+
+    @app.get("/api/v1/audiobooks/{work_id}/chapters/{chapter_id}/audio")
+    def stream_audiobook_chapter(
+        work_id: str,
+        chapter_id: str,
+        range_hdr: Annotated[str | None, Header(alias="Range")] = None,
+    ):
+        if work_id != audiobook["id"]:
+            raise HTTPException(404, "Audiobook not found")
+        try:
+            chapter = get_chapter(audiobook, chapter_id)
+            assert_permission(audiobook_manifest, "stream", scene_id=chapter_id)
+            wav_path = (audiobook_bundle.media_dir / chapter["audio_relpath"]).resolve()
+            data, status_code, headers = serve_wav_range(wav_path, range_header=range_hdr)
+        except RightsViolationError as exc:
+            raise HTTPException(403, {"code": exc.code, "message": exc.reason}) from None
+        except AudiobookError as exc:
+            raise HTTPException(
+                exc.status_code, {"code": exc.code, "message": exc.message}
+            ) from None
+        return Response(
+            content=data,
+            status_code=status_code,
+            media_type="audio/wav",
+            headers=headers,
+        )
+
+    @app.post("/api/v1/audiobooks/{work_id}/diverge", status_code=201)
+    def post_audiobook_diverge(
+        work_id: str,
+        body: AudiobookDivergeBody,
+        authorization: Annotated[str | None, Header()] = None,
+        x_demo_actor: Annotated[str, Header()] = "demo-local",
+    ):
+        if work_id != audiobook["id"]:
+            raise HTTPException(404, "Audiobook not found")
+        principal = resolve_principal(authorization, x_demo_actor)
+        try:
+            return create_audiobook_divergence(
+                cfg.db_path,
+                bundle=audiobook_bundle,
+                actor_id=principal.actor_id,
+                chapter_id=body.chapter_id,
+                position_ms=body.position_ms,
+                user_prompt=body.user_prompt,
+                idempotency_key=body.idempotency_key,
+                parent_divergence_id=body.parent_divergence_id,
+                use_live_llm=body.use_live_llm,
+                ai_enabled=cfg.ai_enabled,
+                gemini_api_key=cfg.gemini_api_key,
+                gemini_model=cfg.gemini_model,
+                local_vi_tts_enabled=cfg.local_vi_tts_enabled,
+                territory=body.territory,
+            )
+        except RightsViolationError as exc:
+            raise HTTPException(403, {"code": exc.code, "message": exc.reason}) from None
+        except AudiobookError as exc:
+            raise HTTPException(
+                exc.status_code, {"code": exc.code, "message": exc.message}
+            ) from None
+
+    @app.get("/api/v1/audiobooks/{work_id}/divergences")
+    def get_audiobook_divergences(
+        work_id: str,
+        authorization: Annotated[str | None, Header()] = None,
+        x_demo_actor: Annotated[str, Header()] = "demo-local",
+    ):
+        if work_id != audiobook["id"]:
+            raise HTTPException(404, "Audiobook not found")
+        principal = resolve_principal(authorization, x_demo_actor)
+        return list_audiobook_divergences(
+            cfg.db_path,
+            actor_id=principal.actor_id,
+            work_id=work_id,
+        )
+
+    @app.get("/api/v1/audiobooks/{work_id}/divergences/{divergence_id}/audio")
+    def stream_divergence_audio(
+        work_id: str,
+        divergence_id: str,
+        range_hdr: Annotated[str | None, Header(alias="Range")] = None,
+        authorization: Annotated[str | None, Header()] = None,
+    ):
+        if work_id != audiobook["id"]:
+            raise HTTPException(404, "Audiobook not found")
+        actor_filter: str | None = None
+        if authorization is not None:
+            actor_filter = resolve_principal(authorization, require_token=True).actor_id
+        elif not cfg.allow_public_sample_audio:
+            raise HTTPException(
+                401,
+                {"code": "AUTH_REQUIRED", "message": "Bearer authentication required"},
+            )
+        try:
+            assert_permission(audiobook_manifest, "stream")
+            wav_path = get_divergence_audio_path(
+                cfg.db_path,
+                work_id=work_id,
+                divergence_id=divergence_id,
+                actor_id=actor_filter,
+            )
+            data, status_code, headers = serve_wav_range(wav_path, range_header=range_hdr)
+        except RightsViolationError as exc:
+            raise HTTPException(403, {"code": exc.code, "message": exc.reason}) from None
+        except AudiobookError as exc:
+            raise HTTPException(
+                exc.status_code, {"code": exc.code, "message": exc.message}
+            ) from None
+        return Response(
+            content=data,
+            status_code=status_code,
+            media_type="audio/wav",
+            headers=headers,
         )
 
     @app.get("/studio", include_in_schema=False)

@@ -2,7 +2,7 @@
 
 **Next:** T011 — In-app purchase, entitlement and creator royalties (**BLOCKED — owner & legal review required**)
 **Implementation:** BLOCKED — do not start live payments, store integration, or commercial billing without explicit owner signoff on `D001`, `D004`, `D008` and legal review (`docs/operations/LEGAL_RIGHTS_RELEASE_GATES.md`).
-**Previous:** R2 + UI Integration & System QA complete (`T006`–`T010B` all DONE on `main`; latest: `T010B` R2 UI integration & live Web/Android 15 E2E QA)
+**Previous:** R2 + UI Integration + Chaptered Audiobook Pause-and-Diverge AI complete (`T006`–`T010C` all DONE on `main`; latest: `T010C` Chaptered Audiobook *Ba Chàng Lính Ngự Lâm*, Anti-Spoiler Canon-Up-To-Timestamp, Pause & Diverge AI & optional Gemini API adapter)
 **Authorization:** ordinary local development/commit/push on `main` is pre-authorized; deployment, payments/billing, store publication, paid external APIs, and legal terms are NOT.
 
 ## Exact next verification commands (PowerShell, repository root)

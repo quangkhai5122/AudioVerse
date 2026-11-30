@@ -50,7 +50,7 @@ Priority P0 means critical to core architecture, not release-ready. P1 commercia
 | `CAT-03` | P1 | DEMO | Separate fixed and interactive editions | Edition includes distinct rights and AI permissions |
 | `CAT-04` | P1 | PLANNED | Search by title narrator and tag | Results match indexed content and access policy |
 | `CAT-05` | P1 | PLANNED | Content category and mood filters | Query returns only eligible published works |
-| `CAT-06` | P1 | PLANNED | Work page with episodes and duration | Metadata matches actual audio sequence |
+| `CAT-06` | P1 | DEMO | Work page with episodes and duration | Metadata matches actual audio sequence |
 | `CAT-07` | P1 | DEMO | Creator credits and verified source label | Listener sees legally appropriate attribution |
 | `CAT-08` | P1 | DEMO | Explicit human versus AI voice labels | Every play screen identifies synthetic narration |
 | `CAT-09` | P1 | DEMO | Published schedule and next episode | Scheduled episode not accessible before release |
@@ -77,7 +77,7 @@ Priority P0 means critical to core architecture, not release-ready. P1 commercia
 | `PLY-01` | P0 | DEMO | Stream a local MP3 with web native controls | Browser plays original demo media |
 | `PLY-02` | P0 | DEMO | Foreground Flutter MP3 scene player source | Flutter analyze widget tests and Android emulator QA passed; iOS requires macOS |
 | `PLY-03` | P1 | PLANNED | Background audio lockscreen media controls | Play pause seek work with screen off on devices |
-| `PLY-04` | P1 | PLANNED | Chapter navigation and auto-next | No skipped or repeated chapters during transition |
+| `PLY-04` | P1 | DEMO | Chapter navigation and auto-next | No skipped or repeated chapters during transition |
 | `PLY-05` | P1 | DEMO | Playback speed from 0.8x to 2x | Speed consistent after resume |
 | `PLY-06` | P1 | DEMO | Sleep timer and fade out | Playback stops at chosen interval |
 | `PLY-07` | P1 | DEMO | Seek forward/backward increments | Seek requests stay inside audio duration |
@@ -85,7 +85,7 @@ Priority P0 means critical to core architecture, not release-ready. P1 commercia
 | `PLY-09` | P1 | PLANNED | Reconnect after network loss | Player resumes correct byte range without duplicate billing |
 | `PLY-10` | P1 | DEMO | Authorized offline download | Expired or revoked license prevents new access as required |
 | `PLY-11` | P1 | DEMO | Download queue retry and storage quota | Failed downloads resume without corrupt files |
-| `PLY-12` | P1 | PLANNED | Accessible transcript synchronized to time | Timestamped transcript follows current playback |
+| `PLY-12` | P1 | DEMO | Accessible transcript synchronized to time | Timestamped transcript follows current playback |
 | `PLY-13` | P1 | DEMO | Audio focus interruptions | Phone call pause and resume follow platform policy |
 | `PLY-14` | P1 | DEMO | No silent autoplay on opening screen | User initiates playback according to platform policy |
 | `PLY-15` | P1 | DEMO | Protected audio URL with short expiry | Unauthorized request denied including cached expired rights |
@@ -106,7 +106,7 @@ Priority P0 means critical to core architecture, not release-ready. P1 commercia
 | `INT-07` | P0 | DEMO | Three sample endings with visible divergence | Author graph test reaches three distinct endings |
 | `INT-08` | P1 | DEMO | Run tied to immutable story edition version | Old run remains valid after new edition publication |
 | `INT-09` | P1 | DEMO | Passive authored default at each decision | Listening can continue without mandatory prompts |
-| `INT-10` | P1 | PLANNED | Open-text player actions with constrained intent | LLM output cannot bypass allowed action grammar |
+| `INT-10` | P1 | DEMO | Open-text player actions with constrained intent | LLM output cannot bypass allowed action grammar |
 | `INT-11` | P1 | DEMO | Meaningful choice consequences beyond text style | State changes are reflected in later gated scenes |
 | `INT-12` | P1 | DEMO | Run resume after app crash and device switch | Player returns exact committed scene and position |
 | `INT-13` | P1 | DEMO | Versioned run rewind or restart | No accidental corruption of previous route |

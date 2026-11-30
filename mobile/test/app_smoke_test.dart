@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:audioverse/main.dart';
 import 'package:audioverse/models/story_models.dart';
+import 'package:audioverse/screens/audiobook_screen.dart';
 import 'package:audioverse/screens/story_screen.dart';
 import 'package:audioverse/services/api_client.dart';
 import 'package:audioverse/services/scene_audio_controller.dart';
@@ -139,6 +140,8 @@ class FakeAudioVerseApi extends AudioVerseApi {
   int passiveNextCalls = 0;
   int forkCalls = 0;
   int getRunCalls = 0;
+  int divergeCalls = 0;
+  final List<DivergenceBranch> savedDivergences = <DivergenceBranch>[];
 
   static const StorySummary demoStory = StorySummary(
     id: 'ben-kia-canh-cua',
@@ -146,6 +149,81 @@ class FakeAudioVerseApi extends AudioVerseApi {
     description:
         'Truyện kỳ bí tương tác nguyên bản dùng để kiểm thử AudioVerse.',
     genre: 'Kỳ bí / Trinh thám',
+  );
+
+  static const StorySummary demoAudiobook = StorySummary(
+    id: 'ba-chang-linh-ngu-lam',
+    title: 'Ba Chàng Lính Ngự Lâm (Trích đoạn: Chuỗi Kim Cương)',
+    description: 'Audiobook 3 chương có giọng đọc tiếng Việt và AI đổi kịch bản.',
+    genre: 'Phiêu lưu cổ điển / Audiobook + AI Đổi kịch bản',
+    mode: 'audiobook',
+    supportsPauseDiverge: true,
+    chaptersCount: 3,
+    attribution:
+        'Chuyển thể tiếng Việt nguyên bản từ nguyên tác Phạm vi công cộng (Alexandre Dumas, 1844)',
+  );
+
+  static const AudiobookDetail demoAudiobookDetail = AudiobookDetail(
+    id: 'ba-chang-linh-ngu-lam',
+    editionId: 'ba-chang-linh-ngu-lam-ed1',
+    title: 'Ba Chàng Lính Ngự Lâm (Trích đoạn: Chuỗi Kim Cương)',
+    author: 'Chuyển thể AudioVerse (Alexandre Dumas, 1844)',
+    genre: 'Phiêu lưu cổ điển',
+    description: 'Nghe 3 chương có phụ đề đồng bộ và rẽ nhánh bằng AI.',
+    attribution: 'Chuyển thể tiếng Việt nguyên bản Phạm vi công cộng.',
+    worldSetting: 'Paris năm 1625.',
+    suggestedPrompts: <String>[
+      "D'Artagnan không về kịp đêm vũ hội ở điện Louvre",
+      'Milady chặn đường cướp lại hộp kim cương tại cảng Calais',
+    ],
+    chapters: <AudiobookChapter>[
+      AudiobookChapter(
+        id: 'ch1',
+        index: 1,
+        title: 'Chương 1: Lời cầu cứu của Hoàng hậu',
+        summary: 'Hoàng hậu Anne cần lấy lại chuỗi mười hai hạt kim cương.',
+        durationMs: 41000,
+        audioUrl: '/api/v1/audiobooks/ba-chang-linh-ngu-lam/chapters/ch1/audio',
+        transcriptSegments: <TranscriptSegment>[
+          TranscriptSegment(
+            index: 0,
+            text: "Năm 1625 tại Paris, D'Artagnan kết nghĩa cùng ba chàng lính ngự lâm.",
+            startMs: 0,
+            endMs: 10000,
+          ),
+          TranscriptSegment(
+            index: 1,
+            text: 'Constance tìm đến cầu cứu cho chuỗi mười hai hạt kim cương.',
+            startMs: 10300,
+            endMs: 22000,
+          ),
+        ],
+      ),
+      AudiobookChapter(
+        id: 'ch2',
+        index: 2,
+        title: 'Chương 2: Cuộc đua sinh tử về Paris',
+        summary: "D'Artagnan vượt biển sang Luân Đôn rồi phi ngựa trở về Paris.",
+        durationMs: 40000,
+        audioUrl: '/api/v1/audiobooks/ba-chang-linh-ngu-lam/chapters/ch2/audio',
+        transcriptSegments: <TranscriptSegment>[
+          TranscriptSegment(
+            index: 0,
+            text: 'Bốn chàng lính ngự lâm phóng ngựa ra cảng Calais.',
+            startMs: 0,
+            endMs: 12000,
+          ),
+          TranscriptSegment(
+            index: 1,
+            text: "D'Artagnan ôm hộp nhung đỏ phi nước đại trở về Paris sát giờ vũ hội.",
+            startMs: 12300,
+            endMs: 26000,
+          ),
+        ],
+      ),
+    ],
+    liveGeminiReady: false,
+    engineLabel: 'Local Contextual AI',
   );
 
   static const Map<String, SceneInfo> scenes = <String, SceneInfo>{
@@ -208,7 +286,57 @@ class FakeAudioVerseApi extends AudioVerseApi {
       failCatalogOnce = false;
       throw Exception('Connection refused');
     }
-    return <StorySummary>[demoStory];
+    return <StorySummary>[demoStory, demoAudiobook];
+  }
+
+  @override
+  Future<AudiobookDetail> getAudiobook(String workId) async =>
+      demoAudiobookDetail;
+
+  @override
+  Future<List<DivergenceBranch>> listDivergences(String workId) async =>
+      List<DivergenceBranch>.from(savedDivergences);
+
+  @override
+  Future<DivergenceBranch> divergeAudiobook({
+    required String workId,
+    required String chapterId,
+    required int positionMs,
+    required String userPrompt,
+    required String idempotencyKey,
+    String? parentDivergenceId,
+    bool useLiveLlm = true,
+  }) async {
+    divergeCalls += 1;
+    final branch = DivergenceBranch(
+      divergenceId: 'div-test-$divergeCalls',
+      workId: workId,
+      editionId: 'ba-chang-linh-ngu-lam-ed1',
+      chapterId: chapterId,
+      pauseMs: positionMs,
+      pauseTimestamp: '00:12',
+      parentDivergenceId: parentDivergenceId,
+      userPrompt: userPrompt,
+      provider: 'local-contextual-vi-v1',
+      modelVersion: 'contextual-storyteller-2026.12',
+      sceneTitle: 'Tiếng chuông nửa đêm và chiếc hộp đến muộn',
+      whatIfPremise: userPrompt,
+      canonAnchor: 'Chương 2 tại mốc 00:12',
+      narrationText:
+          "Tiếng chuông điện Louvre vang lên đúng lúc tuấn mã của D'Artagnan khuỵu chân ngoài cổng thành Paris.",
+      suggestedFollowups: const <String>[
+        'Hoàng hậu Anne chủ động thú nhận trước Vua Louis XIII',
+      ],
+      audioUrl:
+          '/api/v1/audiobooks/$workId/divergences/div-test-$divergeCalls/audio',
+      durationMs: 12000,
+      voiceMode: 'fallback_tone_wav',
+      heardSegmentsCount: 2,
+      knownFactsCount: 5,
+      unheardSegmentsWithheld: 4,
+    );
+    savedDivergences.insert(0, branch);
+    return branch;
   }
 
   @override
@@ -725,13 +853,13 @@ void main() {
       await tester.pumpAndSettle();
 
       // Voice attribution & synthetic label rendered (`CAT-07`, `CAT-08`)
-      expect(find.textContaining('Giọng đọc AI (tổng hợp)'), findsOneWidget);
+      expect(find.textContaining('Giọng đọc AI (tổng hợp)'), findsAtLeastNWidgets(1));
       expect(find.textContaining('Tác phẩm gốc AudioVerse'), findsOneWidget);
       expect(api.telemetryEvents, contains('app_open'));
 
       // Follow toggle persists to library (`LIB-01`)
-      expect(find.text('Theo dõi'), findsOneWidget);
-      await tester.tap(find.text('Theo dõi'));
+      expect(find.text('Theo dõi'), findsAtLeastNWidgets(1));
+      await tester.tap(find.text('Theo dõi').first);
       await tester.pumpAndSettle();
       expect(find.text('Đang theo dõi'), findsOneWidget);
       expect(api.followedIds, contains('ben-kia-canh-cua'));
@@ -789,6 +917,110 @@ void main() {
       await tester.pumpAndSettle();
       expect(api.submittedReports.length, equals(1));
       expect(find.textContaining('Đã ghi nhận báo cáo (rep-test-1)'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'T010C: Catalog navigates to AudiobookScreen, switches chapters, and seeks synced transcript',
+    (WidgetTester tester) async {
+      final api = FakeAudioVerseApi();
+      final audio = FakeSceneAudioController();
+
+      await tester.pumpWidget(
+        AudioVerseApp(api: api, audioControllerBuilder: () => audio),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('Nghe Audiobook & AI Đổi kịch bản'),
+        220,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Nghe Audiobook & AI Đổi kịch bản'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Chương 1: Lời cầu cứu của Hoàng hậu'), findsOneWidget);
+      expect(audio.loadedUrls.last, endsWith('/chapters/ch1/audio'));
+
+      // Switch to Chapter 2 (`CAT-06`)
+      await tester.tap(find.textContaining('Ch.2'));
+      await tester.pumpAndSettle();
+      expect(find.text('Chương 2: Cuộc đua sinh tử về Paris'), findsOneWidget);
+      expect(audio.loadedUrls.last, endsWith('/chapters/ch2/audio'));
+
+      // Tap synced transcript line to seek (`PLY-12`)
+      await tester.scrollUntilVisible(
+        find.textContaining("D'Artagnan ôm hộp nhung đỏ"),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining("D'Artagnan ôm hộp nhung đỏ"));
+      await tester.pumpAndSettle();
+      expect(audio.currentPosition, equals(const Duration(milliseconds: 12300)));
+    },
+  );
+
+  testWidgets(
+    'T010C: AudiobookScreen Pause & Diverge creates alternate timeline and returns to canon',
+    (WidgetTester tester) async {
+      final api = FakeAudioVerseApi();
+      final audio = FakeSceneAudioController();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: AudiobookScreen(
+            story: FakeAudioVerseApi.demoAudiobook,
+            api: api,
+            audioController: audio,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.textContaining('Ch.2'));
+      await tester.pumpAndSettle();
+
+      // Scroll to Pause & Diverge panel, tap suggestion chip and submit (`INT-10`)
+      await tester.scrollUntilVisible(
+        find.text("D'Artagnan không về kịp đêm vũ hội ở điện Louvre"),
+        220,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.text("D'Artagnan không về kịp đêm vũ hội ở điện Louvre"),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('Tạo nhánh AI & Đọc tiếp'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tạo nhánh AI & Đọc tiếp'));
+      await tester.pumpAndSettle();
+
+      expect(api.divergeCalls, equals(1));
+      await tester.scrollUntilVisible(
+        find.text('Quay lại Audiobook gốc'),
+        -220,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Tiếng chuông nửa đêm và chiếc hộp đến muộn'),
+        findsAtLeastNWidgets(1),
+      );
+      expect(find.textContaining('ẩn 4 đoạn tương lai'), findsOneWidget);
+      expect(audio.loadedUrls.last, endsWith('/divergences/div-test-1/audio'));
+
+      // Return to untouched canon chapter
+      await tester.tap(find.text('Quay lại Audiobook gốc'));
+      await tester.pumpAndSettle();
+      expect(audio.loadedUrls.last, endsWith('/chapters/ch2/audio'));
     },
   );
 }

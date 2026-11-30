@@ -1,0 +1,126 @@
+{
+  "id": "pd-adaptation-musketeers-2026",
+  "content_id": "ba-chang-linh-ngu-lam",
+  "type": "public-domain-adaptation-for-this-project",
+  "rights_holder": "AudioVerse starter project content owner (original Vietnamese adaptation)",
+  "provenance": "Original Vietnamese audiobook adaptation written directly for AudioVerse from Alexandre Dumas's 1844 Public Domain classic 'Les Trois Mousquetaires'; no copyrighted commercial translation or scraped audio used.",
+  "verified_for_demo": true,
+  "permissions": [
+    "stream",
+    "offline",
+    "derivative",
+    "tts"
+  ],
+  "denied": [
+    "voice_clone",
+    "training"
+  ],
+  "territory": "Demo only; commercial publication requires legal signoff",
+  "evidence": "Original adaptation in content/audiobooks/ba_chang_linh_ngu_lam/book.json; offline local Windows Vietnamese speech synthesis (Microsoft An vi-VN)",
+  "production_approval": false,
+  "reviewer_note": "Demo-only manifest for Public Domain adaptation; production_approval remains false",
+  "grant": {
+    "grant_id": "pd-adaptation-musketeers-2026",
+    "version": 1,
+    "work_id": "ba-chang-linh-ngu-lam",
+    "edition_id": "ba-chang-linh-ngu-lam-ed1",
+    "source_type": "original_project",
+    "submitter_id": "author-demo-origin",
+    "reviewer_id": "reviewer-demo-governance",
+    "state": "PUBLISHED",
+    "granted_actions": [
+      "stream",
+      "offline",
+      "derivative",
+      "tts"
+    ],
+    "denied_actions": [
+      "voice_clone",
+      "training"
+    ],
+    "territories": [
+      "VN",
+      "DEMO_LOCAL"
+    ],
+    "languages": [
+      "vi-VN"
+    ],
+    "valid_from": "2026-01-01T00:00:00Z",
+    "expires_at": "2028-12-31T23:59:59Z",
+    "takedown_active": false,
+    "dispute_active": false,
+    "verified_for_demo": true,
+    "production_approval": false,
+    "chain_of_title": {
+      "literary_author": "Alexandre Dumas (1844, Public Domain) · Vietnamese adaptation by AudioVerse",
+      "economic_rights_holder": "AudioVerse starter project content owner",
+      "source_language": "vi-VN",
+      "is_translated": false,
+      "translation_holder": null,
+      "adaptation_holder": "AudioVerse Original Studio",
+      "performer_holder": null,
+      "master_recording_holder": null,
+      "voice_consent_holder": null,
+      "attribution_text": "Chuyển thể tiếng Việt nguyên bản từ nguyên tác Phạm vi công cộng (Alexandre Dumas, 1844) · Giọng đọc AI (Windows Microsoft An vi-VN)",
+      "voice_label": "synthetic_tts"
+    },
+    "evidence": {
+      "evidence_id": "ev-pd-musketeers-2026-v1",
+      "contract_version": 1,
+      "document_sha256": "10c85e5106ef9d564edcc8bfd4141d733caa1d3fabbbf8f3bd016cff1704cfc1",
+      "submitted_by": "author-demo-origin",
+      "submitted_at": "2026-12-01T00:00:00Z",
+      "source_url": null,
+      "notes": "SHA-256 of content/audiobooks/ba_chang_linh_ngu_lam/book.json; offline local Windows Vietnamese speech WAV chapters."
+    },
+    "audit_log": [
+      {
+        "audit_id": "audit-musketeers-2026-0001",
+        "reviewer_id": "reviewer-demo-governance",
+        "reviewer_role": "rights_officer",
+        "decision": "APPROVE",
+        "decided_at": "2026-12-01T00:10:00Z",
+        "evidence_version": 1,
+        "note": "Approved Public Domain adaptation for local demo; production_approval remains false."
+      }
+    ]
+  },
+  "assets": {
+    "ch1": {
+      "asset_id": "musketeers-audio-ch1",
+      "work_id": "ba-chang-linh-ngu-lam",
+      "edition_id": "ba-chang-linh-ngu-lam-ed1",
+      "scene_id": "ch1",
+      "source_type": "synthetic_tts",
+      "sha256": "b7335aa0c45ceea9e8858da20798962be967c6f750c65006ab0f666a45e19af3",
+      "rights_grant_id": "pd-adaptation-musketeers-2026",
+      "rights_grant_version": 1,
+      "status": "published",
+      "model_version": "windows-oncore-vi-VN-an-16khz-wav"
+    },
+    "ch2": {
+      "asset_id": "musketeers-audio-ch2",
+      "work_id": "ba-chang-linh-ngu-lam",
+      "edition_id": "ba-chang-linh-ngu-lam-ed1",
+      "scene_id": "ch2",
+      "source_type": "synthetic_tts",
+      "sha256": "36a56c6ff9ab69a33a026572a43adea49c6a31404b328d6aff1f39c5b007b70c",
+      "rights_grant_id": "pd-adaptation-musketeers-2026",
+      "rights_grant_version": 1,
+      "status": "published",
+      "model_version": "windows-oncore-vi-VN-an-16khz-wav"
+    },
+    "ch3": {
+      "asset_id": "musketeers-audio-ch3",
+      "work_id": "ba-chang-linh-ngu-lam",
+      "edition_id": "ba-chang-linh-ngu-lam-ed1",
+      "scene_id": "ch3",
+      "source_type": "synthetic_tts",
+      "sha256": "8b75c2be7abdb7d779be763d231e3dda19b948aa1dd4ae5f8fbff662a5cd9ad9",
+      "rights_grant_id": "pd-adaptation-musketeers-2026",
+      "rights_grant_version": 1,
+      "status": "published",
+      "model_version": "windows-oncore-vi-VN-an-16khz-wav"
+    }
+  }
+}
